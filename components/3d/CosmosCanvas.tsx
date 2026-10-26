@@ -1,30 +1,40 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Stars } from "@react-three/drei";
-import { useRef } from "react";
+import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
+import { Float, Line, Stars } from "@react-three/drei";
+import { Component, type ReactNode, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { projects } from "@/data/projects";
 
-function Portal() {
-  const group = useRef<THREE.Group>(null);
-  useFrame(({ clock, pointer }) => {
-    if (!group.current) return;
-    group.current.rotation.y = pointer.x * 0.16 + clock.getElapsedTime() * 0.08;
-    group.current.position.y = Math.sin(clock.getElapsedTime() * 0.6) * 0.08;
-  });
-  return <group ref={group}>
-    <mesh><torusGeometry args={[1.55, 0.12, 24, 96]} /><meshStandardMaterial color="#ff5a1f" emissive="#ff5a1f" emissiveIntensity={3} metalness={0.7} roughness={0.22} /></mesh>
-    <mesh position={[0, 0, -0.08]}><circleGeometry args={[1.42, 64]} /><meshStandardMaterial color="#141414" metalness={0.75} roughness={0.28} /></mesh>
-    <mesh rotation={[0.8, 0.4, 0]} position={[2.4, -0.3, -1]}><icosahedronGeometry args={[0.56, 2]} /><meshStandardMaterial color="#858585" metalness={0.95} roughness={0.15} /></mesh>
-    <mesh rotation={[0.3, 0.7, 0]} position={[-2.2, 0.75, -1.4]}><sphereGeometry args={[0.42, 32, 32]} /><meshStandardMaterial color="#f2f0e8" metalness={0.8} roughness={0.2} /></mesh>
-  </group>;
+type CosmosCanvasProps = { progress: number; focusedProject: string | null; onSelectProject: (id: string) => void; onCanvasError: () => void };
+type BoundaryProps = { children: ReactNode; onError: () => void };
+class SceneBoundary extends Component<BoundaryProps, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
 }
 
-export default function CosmosCanvas() {
-  return <div className="canvas-wrap" aria-hidden="true"><Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.1, 5.5], fov: 42 }} gl={{ antialias: true, alpha: true }}>
-    <color attach="background" args={["#080808"]} /><fog attach="fog" args={["#080808", 5, 14]} />
-    <ambientLight intensity={0.5} /><pointLight color="#ff5a1f" intensity={42} distance={8} position={[0, 0, 2]} /><directionalLight intensity={2} position={[3, 4, 4]} />
-    <Stars radius={18} depth={9} count={420} factor={1.2} saturation={0} fade speed={0.4} />
-    <Float speed={1.3} rotationIntensity={0.2} floatIntensity={0.35}><Portal /></Float>
-  </Canvas></div>;
+const positions: Record<string, [number, number, number]> = { "career-path-prediction": [-2.65, .35, -1.7], pixelpeek: [2.35, .6, -2.6], "huffman-compression": [-1.7, -1.1, -4.1], "airline-management": [2.55, -.85, -4.7] };
+const waypoints = [
+  [0, [0, .1, 6.8], [0, 0, 0]], [.16, [0, .05, 3.2], [0, 0, -.3]], [.38, [0, .7, 5.3], [0, 0, -2.8]], [.62, [0, .3, 2.3], [0, 0, -8]], [.82, [0, 1.1, -3], [0, 0, -14]], [1, [0, 1.4, -10], [0, 0, -19]],
+] as const;
+function journeyAt(progress: number) { const end = waypoints.findIndex(([at]) => at >= progress); if (end <= 0) return waypoints[0]; const [a, posA, targetA] = waypoints[end - 1]; const [b, posB, targetB] = waypoints[end]; const t = (progress - a) / (b - a); return [progress, posA.map((v, i) => THREE.MathUtils.lerp(v, posB[i], t)), targetA.map((v, i) => THREE.MathUtils.lerp(v, targetB[i], t))] as const; }
+
+function CameraRig({ progress, focusedProject }: Pick<CosmosCanvasProps, "progress" | "focusedProject">) {
+  const target = useRef(new THREE.Vector3()); const desired = useRef(new THREE.Vector3());
+  useFrame(({ camera }, delta) => { const [, position, lookAt] = journeyAt(progress); desired.current.fromArray(position); target.current.fromArray(lookAt); if (focusedProject) { const point = new THREE.Vector3(...positions[focusedProject]); desired.current.copy(point).add(new THREE.Vector3(0, .45, 2.45)); target.current.copy(point); } const d = 1 - Math.exp(-delta * (focusedProject ? 4.5 : 2.3)); camera.position.lerp(desired.current, d); camera.lookAt(target.current); });
+  return null;
 }
+
+function Portal() { const group = useRef<THREE.Group>(null); useFrame(({ clock, pointer }) => { if (group.current) { group.current.rotation.y = pointer.x * .12 + clock.getElapsedTime() * .06; group.current.position.y = Math.sin(clock.getElapsedTime() * .55) * .08; } }); return <group ref={group}><mesh><torusGeometry args={[1.55, .12, 24, 96]} /><meshStandardMaterial color="#ff5a1f" emissive="#ff5a1f" emissiveIntensity={3} metalness={.7} roughness={.22} /></mesh><mesh position={[0, 0, -.08]}><circleGeometry args={[1.42, 64]} /><meshStandardMaterial color="#141414" metalness={.75} roughness={.28} /></mesh><mesh rotation={[.8, .4, 0]} position={[2.4, -.3, -1]}><icosahedronGeometry args={[.56, 2]} /><meshStandardMaterial color="#858585" metalness={.95} roughness={.15} /></mesh></group>; }
+
+function ProjectObject({ id, index, focused, onSelect }: { id: string; index: number; focused: boolean; onSelect: (id: string) => void }) { const group = useRef<THREE.Group>(null); useFrame(({ clock }) => { if (group.current) { group.current.rotation.y = clock.getElapsedTime() * (.18 + index * .035); const scale = focused ? 1.3 : 1; group.current.scale.lerp(new THREE.Vector3(scale, scale, scale), .09); } }); const choose = (event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); onSelect(id); }; return <group ref={group} position={positions[id]} onClick={choose}><mesh castShadow>{index === 0 ? <icosahedronGeometry args={[.62, 2]} /> : index === 1 ? <sphereGeometry args={[.62, 32, 32]} /> : index === 2 ? <octahedronGeometry args={[.72, 1]} /> : <coneGeometry args={[.63, 1.25, 5]} />}<meshStandardMaterial color={projects[index].color} emissive={focused ? projects[index].color : "#000000"} emissiveIntensity={focused ? .65 : 0} metalness={.88} roughness={.18} /></mesh><mesh rotation={[Math.PI / 2.5, 0, index]}><torusGeometry args={[.92, .012, 8, 64]} /><meshBasicMaterial color="#ff5a1f" transparent opacity={.6} /></mesh></group>; }
+
+function ProjectUniverse({ focusedProject, onSelectProject }: Pick<CosmosCanvasProps, "focusedProject" | "onSelectProject">) { return <group>{projects.map((project, index) => <ProjectObject key={project.id} id={project.id} index={index} focused={focusedProject === project.id} onSelect={onSelectProject} />)}<Line points={[[-3.5, -1.45, -4.6], [0, 1.05, -3], [3.55, -1.1, -4.9]]} color="#858585" transparent opacity={.45} lineWidth={.5} /><mesh position={[0, -1.8, -3.2]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[3.6, 3.63, 96]} /><meshBasicMaterial color="#ff5a1f" transparent opacity={.22} /></mesh></group>; }
+
+function EngineeringLab() { const nodes = useMemo(() => [[-2.8, 0, -8], [-1.4, .4, -8], [0, 0, -8], [1.4, .4, -8], [2.8, 0, -8]] as [number, number, number][], []); return <group>{nodes.map((position, index) => <group key={index} position={position}><mesh><boxGeometry args={[.58, .58, .14]} /><meshStandardMaterial color={index === 2 ? "#ff5a1f" : "#303030"} emissive={index === 2 ? "#ff5a1f" : "#000000"} emissiveIntensity={.45} metalness={.65} /></mesh>{index < nodes.length - 1 && <Line points={[[.35, 0, 0], [1.05, index % 2 ? -.38 : .38, 0]]} color="#f2f0e8" transparent opacity={.55} />}</group>)}<mesh position={[0, -1.45, -8.55]}><boxGeometry args={[8.4, .18, .8]} /><meshStandardMaterial color="#252525" metalness={.4} roughness={.85} /></mesh><mesh position={[-4.5, 0, -9]}><boxGeometry args={[.25, 3.2, 1.8]} /><meshStandardMaterial color="#181818" /></mesh><mesh position={[4.5, 0, -9]}><boxGeometry args={[.25, 3.2, 1.8]} /><meshStandardMaterial color="#181818" /></mesh></group>; }
+function Workstation() { return <group position={[0, 0, -14]}><mesh position={[0, -1.05, 0]}><boxGeometry args={[6.8, .3, 2.1]} /><meshStandardMaterial color="#1a1a1a" metalness={.6} roughness={.45} /></mesh><mesh position={[0, .35, -.35]}><boxGeometry args={[2.9, 1.75, .16]} /><meshStandardMaterial color="#0d0d0d" metalness={.85} roughness={.18} /></mesh><mesh position={[0, .35, -.24]}><planeGeometry args={[2.55, 1.4]} /><meshBasicMaterial color="#ff5a1f" transparent opacity={.6} /></mesh><mesh position={[0, -.45, -.1]}><boxGeometry args={[.18, 1, .18]} /><meshStandardMaterial color="#858585" metalness={.9} /></mesh><mesh position={[-3.7, .5, -1]}><boxGeometry args={[.22, 3.8, .8]} /><meshStandardMaterial color="#202020" /></mesh><mesh position={[3.7, .5, -1]}><boxGeometry args={[.22, 3.8, .8]} /><meshStandardMaterial color="#202020" /></mesh></group>; }
+
+function Scene(props: Omit<CosmosCanvasProps, "onCanvasError">) { return <><color attach="background" args={["#080808"]} /><fog attach="fog" args={["#080808", 5, 23]} /><ambientLight intensity={.35} /><pointLight color="#ff5a1f" intensity={40} distance={11} position={[0, 1, 2]} /><pointLight color="#ff5a1f" intensity={18} distance={7} position={[0, 1, -13]} /><directionalLight intensity={1.5} position={[3, 5, 4]} /><Stars radius={25} depth={18} count={500} factor={1.1} saturation={0} fade speed={.35} /><CameraRig progress={props.progress} focusedProject={props.focusedProject} /><Float speed={1.2} rotationIntensity={.18} floatIntensity={.3}><Portal /></Float><ProjectUniverse focusedProject={props.focusedProject} onSelectProject={props.onSelectProject} /><EngineeringLab /><Workstation /></>; }
+export default function CosmosCanvas({ progress, focusedProject, onSelectProject, onCanvasError }: CosmosCanvasProps) { return <div className="canvas-wrap" aria-hidden="true"><SceneBoundary onError={onCanvasError}><Canvas dpr={[1, 1.5]} camera={{ position: [0, .1, 6.8], fov: 42 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} fallback={null}><Scene progress={progress} focusedProject={focusedProject} onSelectProject={onSelectProject} /></Canvas></SceneBoundary></div>; }
