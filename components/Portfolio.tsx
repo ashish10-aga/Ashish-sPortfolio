@@ -24,8 +24,14 @@ export default function Portfolio() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion || !mainRef.current) return;
     gsap.registerPlugin(ScrollTrigger);
-    const trigger = ScrollTrigger.create({ trigger: mainRef.current, start: "top top", end: "bottom bottom", onUpdate: (self) => setJourneyProgress(self.progress) });
-    return () => trigger.kill();
+    const updateProgress = () => {
+      const limit = document.documentElement.scrollHeight - window.innerHeight;
+      setJourneyProgress(limit > 0 ? Math.min(1, Math.max(0, window.scrollY / limit)) : 0);
+    };
+    updateProgress();
+    const trigger = ScrollTrigger.create({ trigger: mainRef.current, start: "top top", end: "bottom bottom", onUpdate: updateProgress });
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    return () => { trigger.kill(); window.removeEventListener("scroll", updateProgress); };
   }, []);
   return <>
     <a className="skip" href="#main">Skip to content</a>
