@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CODE / COSMOS — Ashish",
-  description: "A spatial portfolio for software engineering and AI/ML work.",
-  openGraph: { title: "CODE / COSMOS", description: "I build worlds with code.", type: "website" },
+  title: "THE HOUSE — Ashish Agarwal",
+  description: "A casino-inspired developer portfolio for software engineering and AI/ML work.",
+  openGraph: { title: "THE HOUSE — Ashish Agarwal", description: "Four projects. A mind for systems.", type: "website" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
