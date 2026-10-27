@@ -14,6 +14,95 @@ export type Project = {
   color: string;
 };
 
+export type SkillGroup = {
+  number: string;
+  title: string;
+  description: string;
+};
+
+/**
+ * The single factual source for portfolio copy and project information.
+ * Keep claims here grounded in supplied material and public repositories.
+ */
+export const profile = {
+  name: "Ashish Agarwal",
+  role: "Software Engineer",
+  email: "ashish10aga@gmail.com",
+  github: "https://github.com/ashish10-aga",
+  // TODO(ashish): add a verified resume path before exposing a "Cash out" link.
+  resume: null as string | null,
+  navigation: [
+    { href: "#games", label: "THE FLOOR" },
+    { href: "#backroom", label: "BACK ROOM" },
+    { href: "#lounge", label: "VIP LOUNGE" },
+    { href: "#cashier", label: "CONTACT" },
+  ],
+  hero: {
+    kicker: "EST. 2026 · ASHISH AGARWAL · SOFTWARE ENGINEER",
+    eyebrow: "WELCOME TO",
+    title: "THE HOUSE",
+    rule: "FOUR PROJECTS · A MIND FOR SYSTEMS",
+    description:
+      "An engineering portfolio built with intention, technical curiosity, and a taste for difficult problems.",
+    cta: "ENTER THE FLOOR",
+    scrollCue: "SCROLL TO DEAL",
+  },
+  floor: {
+    kicker: "01 — THE GAMING FLOOR",
+    title: "THE WORK IS ON THE TABLE.",
+    instruction: "SELECT A HAND",
+    viewHand: "VIEW HAND",
+    selectedHand: "SELECTED HAND",
+    stack: "THE STACK",
+    openCaseStudy: "OPEN CASE STUDY",
+    returnToTable: "RETURN TO TABLE",
+  },
+  backRoom: {
+    kicker: "02 — THE BACK ROOM",
+    title: "BUILT FOR THE LONG GAME.",
+    ledgerTitle: "DEALER’S LEDGER",
+    ledgerSubtitle: "ENGINEERING PRACTICE",
+    footer: "INPUTS / IMPLEMENTATION / TESTING / LEARNING",
+  },
+  skillGroups: [
+    {
+      number: "01",
+      title: "Systems",
+      description:
+        "Full-stack interfaces and application layers designed to make useful ideas legible.",
+    },
+    {
+      number: "02",
+      title: "Intelligence",
+      description:
+        "Grounded AI/ML exploration: preprocessing, model selection, classification, and evaluation.",
+    },
+    {
+      number: "03",
+      title: "Structure",
+      description:
+        "Algorithms, relational data design, and careful problem-solving underneath the surface.",
+    },
+  ] satisfies SkillGroup[],
+  lounge: {
+    kicker: "03 — VIP LOUNGE / ABOUT",
+    title: "QUIET CONFIDENCE. CURIOUS HANDS.",
+    paragraphs: [
+      "I’m Ashish, a computer science engineer focused on creating useful software and learning deeply from every system I build.",
+      "My work moves between web development, algorithms, databases, and responsible AI/ML exploration.",
+    ],
+    cta: "START A CONVERSATION",
+  },
+  cashier: {
+    kicker: "04 — THE CASHIER / OPEN CHANNEL",
+    title: "YOUR NEXT MOVE.",
+    description: "Have a project worth building? Let’s talk.",
+    githubLabel: "GITHUB",
+    backToFloor: "BACK TO THE FLOOR",
+  },
+  footer: ["THE HOUSE / ASHISH AGARWAL", "DESIGNED FOR THE OPEN WEB"],
+} as const;
+
 export const projects: Project[] = [
   {
     id: "career-path-prediction", number: "01", title: "Career Path Prediction", category: "AI / ML research",

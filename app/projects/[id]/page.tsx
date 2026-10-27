@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { projectById, projects } from "@/data/projects";
+import { projectById, projects } from "@/content/profile";
 
 export function generateStaticParams() { return projects.map(({ id }) => ({ id })); }
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {

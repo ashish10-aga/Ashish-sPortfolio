@@ -25,7 +25,7 @@ npm run test:e2e
 - `app/`: Next.js App Router pages and global styling
 - `components/3d/`: one persistent WebGL world with scroll-driven camera waypoints, project objects, the research lab, and workstation
 - `components/`: interactive portfolio layer
-- `data/projects.ts`: shared, typed project source for the index and case studies
+- `content/profile.ts`: shared, typed source for portfolio copy, projects, and case studies
 - `tests/`: Playwright coverage for project focus, routes, desktop/mobile navigation, overflow, and reduced motion
 
 ## Experience architecture
@@ -36,7 +36,7 @@ The canvas is dynamically imported, limits device pixel ratio, reuses procedural
 
 ## Content notes
 
-Project descriptions only make claims supported by the supplied specification and linked public repositories. The Huffman and airline case studies deliberately flag unconfirmed implementation details instead of fabricating evidence. Update `data/projects.ts` when source documentation becomes available. Résumé and LinkedIn details remain intentionally unpopulated until supplied by the owner.
+Project descriptions only make claims supported by the supplied specification and linked public repositories. The Huffman and airline case studies deliberately flag unconfirmed implementation details instead of fabricating evidence. Update `content/profile.ts` when source documentation becomes available. Résumé and LinkedIn details remain intentionally unpopulated until supplied by the owner.
 
 ## Deployment
 
