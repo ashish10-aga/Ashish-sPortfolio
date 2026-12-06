@@ -116,15 +116,15 @@ export const projects: Project[] = [
     next: "Improve data documentation, evaluate fairness, and validate with diverse unseen samples.", color: "#ff5a1f"
   },
   {
-    id: "pixelpeek", number: "02", title: "PixelPeek", category: "Full-stack web",
-    summary: "An image discovery experience built around search, curation, and the Unsplash API.",
-    overview: "A MERN-oriented image platform that connects a React interface with a Node.js application layer and Unsplash-powered visual discovery.",
-    stack: ["React", "Node.js", "MongoDB", "Express", "Unsplash API"],
+    id: "pixelpeek", number: "02", title: "PixelPeek", category: "Frontend · AI",
+    summary: "A blur-to-reveal image guessing game with AI hints from Google Gemini.",
+    overview: "A React game where a photo starts fully blurred and sharpens as you guess. Google Gemini writes hints at five difficulty levels, Unsplash supplies the images, and three themes (Retro, Minimal, Sci-Fi) restyle the whole interface.",
+    stack: ["React", "Vite", "Tailwind CSS", "Framer Motion", "Gemini API", "Unsplash API"],
     repository: "https://github.com/ashish10-aga/PixelPeek",
-    architecture: ["React client", "Node / Express API", "MongoDB persistence", "Unsplash image search"],
-    challenge: "Creating an intuitive visual search flow while keeping API states and image loading legible.",
-    limitation: "Results and availability remain dependent on a third-party image API.",
-    next: "Add saved collections, stronger caching, and image attribution affordances.", color: "#f2f0e8"
+    architecture: ["React + Vite client", "Gemini hint service", "Unsplash image source", "IndexedDB and in-memory LRU cache"],
+    challenge: "Keeping the game responsive while two third-party APIs load images and hints at unpredictable speeds.",
+    limitation: "The browser calls Gemini directly, so the API key ships to every visitor and has to be restricted or rotated.",
+    next: "Move the Gemini and Unsplash calls behind a serverless function so no key reaches the browser.", color: "#f2f0e8"
   },
   {
     id: "huffman-compression", number: "03", title: "Huffman Compression Tool", category: "Algorithms / C++",

@@ -7,18 +7,41 @@ export interface Dossier {
   role?: string; problem?: string; built?: string[];
   architecture?: { nodes: string[]; note?: string };
   decisions?: { t: string; d: string }[]; results?: { k: string; v: string }[];
-  archNotes?: string[]; limits?: string[]; resultsText?: string[];
+  archNotes?: string[]; limits?: string[]; resultsText?: string[]; howItWorks?: string[];
+  demo?: 'casino' | 'huffman' | 'career' | 'airline'; liveUrl?: string | null; repo?: string;
   learned?: string; next?: string[]; links?: { label: string; href: string }[]; flagship?: boolean;
 }
 
 /** SYNC with content/profile.ts: for each project id, merge in role, problem, built, architecture, results, links, learned.
  *  Leave a field out when profile.ts has nothing for it. The UI hides empty sections. */
 export const EXTRA: Record<string, Partial<Dossier>> = {
-  'career-path-prediction': {}, pixelpeek: {}, 'huffman-compression': {}, 'airline-management': {},
+  'career-path-prediction': {
+    demo: 'career', repo: 'https://github.com/ashish10-aga/tailored-career-prediction', stack: ['Python', 'scikit-learn', 'pandas', 'KMeans', 'Random Forest', 'SVM', 'KNN'],
+    built: ['Standardized the five Big Five trait scores and clustered respondents with KMeans (k=4).', 'Mapped each cluster to a career family: analyst and project roles, software and technical roles, creative and research roles, and people-focused roles.', 'Trained Random Forest, SVM and KNN classifiers on the cluster labels.', 'Saved the model with joblib and wrote a prediction snippet for new individuals.'],
+    limits: ['The respondent dataset is private, so it is not in the repository and the live lab uses illustrative centroids.', 'Cluster labels are a modelling choice, not ground truth about anyone’s career.'],
+  },
+  pixelpeek: { stack: ['React', 'Vite', 'Tailwind CSS', 'Gemini API'], repo: 'https://github.com/ashish10-aga/PixelPeek', liveUrl: null /* SYNC: put the Vercel URL here, e.g. 'https://your-app.vercel.app' */ },
+  'huffman-compression': {
+    demo: 'huffman', stack: ['C++', 'Algorithms', 'Data structures'],
+    problem: 'Store text in fewer bits without losing anything, by giving frequent symbols shorter codes.',
+    howItWorks: ['Count how often each symbol appears.', 'Put every symbol in a min-heap, then repeatedly merge the two lightest nodes into one until a single tree remains.', 'Walk the tree: left is 0, right is 1. The path to a leaf is that symbol’s prefix-free code.', 'Encode the text with those codes, then decode it again to prove the round trip is lossless.'],
+  },
+  'airline-management': {
+    demo: 'airline', stack: ['SQL', 'MySQL', 'DBMS', 'Relational design'],
+    howItWorks: ['Airports, aircraft, flights, passengers and bookings are separate tables linked by foreign keys.', 'Operational questions become joins: load factor per flight, revenue per route, who is on a given flight.', 'The lab loads a sample schema into SQLite in your browser so you can run your own queries.'],
+  },
+  'vibe-commerce': {
+    repo: 'https://github.com/ashish10-aga/Vibe-commerce', stack: ['React', 'Material UI', 'Node.js', 'Express', 'SQLite', 'REST APIs'],
+    built: ['A product catalog with a detail modal and a cart that updates in real time.', 'A responsive React 18 front end using Material UI and React Router.', 'A Node and Express API with SQLite storage, called from the client with Axios.'],
+  },
+  'pdf-ai-scoper': {
+    repo: 'https://github.com/ashish10-aga/pdf-ai-scoper', stack: ['React', 'TypeScript', 'Vite', 'Groq (LLM)', 'Web Speech'],
+    built: ['A PDF viewer with canvas rendering, zoom and drag-and-drop upload.', 'A voice narrator that reads the document in 12+ languages at 0.75x to 2x speed.', 'An AI document chat powered by Groq (Llama 3.3 70B and 3.1 8B).', 'Client-side caching and code splitting with React.lazy to keep the first load small.'],
+  },
 };
 
 export const FLAGSHIP: Dossier = {
-  id: 'the-house', code: 'D-00', flagship: true, title: 'Inside The House', tag: 'Real-time 3D · game engines · design system',
+  id: 'the-house', code: 'D-00', flagship: true, demo: 'casino', repo: 'https://github.com/ashish10-aga/Ashish-sPortfolio', title: 'Inside The House', tag: 'Real-time 3D · game engines · design system',
   summary: 'This site. A walkable 3D casino whose machines are real game engines, with a separate futuristic portfolio on top. Built to show the whole stack in action instead of listing it.',
   stack: ['TypeScript', 'React', 'Next.js', 'React Three Fiber', 'Three.js', 'GSAP', 'Motion', 'WebGL (GLSL)', 'Web Audio'],
   role: 'Design, engineering and content, end to end.',
@@ -50,6 +73,10 @@ export const FLAGSHIP: Dossier = {
 };
 
 const stripUndef = <T extends object>(o: T): Partial<T> => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+const MORE = [
+  { id: 'vibe-commerce', title: 'Vibe Commerce', tag: 'Full-stack e-commerce', line: 'A full-stack shopping app: React front end, Express API and SQLite storage.' },
+  { id: 'pdf-ai-scoper', title: 'PDF AI Scoper', tag: 'LLM · document tools', line: 'Read a PDF, have it narrated in your language, and ask it questions.' },
+];
 export const DOSSIERS: Dossier[] = [
   FLAGSHIP,
   ...STAGE.projects.map((p, i) => ({ id: p.id, code: `D-0${i + 1}`, title: p.title, tag: p.tag, summary: p.line, stack: p.stack, links: [{ label: 'Case study', href: `/projects/${p.id}` }], ...stripUndef(fromProfile(p.id)), ...EXTRA[p.id] }) as Dossier),
@@ -69,3 +96,25 @@ export const NOTES = [
 ];
 export const PERSONAS = [{ id: 'recruiter', label: 'Recruiter' }, { id: 'engineer', label: 'Engineer' }, { id: 'founder', label: 'Founder' }, { id: 'any', label: 'Just browsing' }] as const;
 export type Persona = (typeof PERSONAS)[number]['id'];
+DOSSIERS.push(...MORE.map((m, i) => ({ id: m.id, code: `D-0${STAGE.projects.length + i + 1}`, title: m.title, tag: m.tag, summary: m.line, stack: [], links: [{ label: 'Repository', href: EXTRA[m.id].repo as string }], ...EXTRA[m.id] }) as Dossier));
+for (const d of DOSSIERS) if (d.repo && !d.links?.some((l) => l.href === d.repo)) d.links = [...(d.links ?? []), { label: 'Repository', href: d.repo }];
+
+export const SKILLS = [
+  { group: 'Languages', blurb: 'What I write.', items: ['Python', 'TypeScript', 'JavaScript', 'C++', 'SQL', 'Rust'] },
+  { group: 'Web and product', blurb: 'Interfaces and the services behind them.', items: ['React', 'Next.js', 'Vite', 'Tailwind CSS', 'Material UI', 'Node.js', 'Express', 'REST APIs', 'Three.js', 'GSAP'] },
+  { group: 'Data and intelligence', blurb: 'Models, data and LLM integration.', items: ['scikit-learn', 'pandas', 'KMeans', 'Random Forest', 'Groq (LLM)', 'Gemini API', 'SQLite', 'MySQL'] },
+  { group: 'Foundations', blurb: 'The fundamentals under everything else.', items: ['Algorithms', 'Data structures', 'DBMS', 'Operating systems', 'Computer networks', 'OOP', 'System design', 'Git', 'Linux'] },
+];
+/** Skills that are proven by a specific file even when the stack list does not name them. */
+export const PROOF: Record<string, string[]> = { Algorithms: ['huffman-compression'], 'Data structures': ['huffman-compression'], DBMS: ['airline-management'], SQL: ['airline-management', 'vibe-commerce'], 'Relational design': ['airline-management'], 'REST APIs': ['vibe-commerce'], JavaScript: ['vibe-commerce', 'pixelpeek'], TypeScript: ['pdf-ai-scoper', 'the-house'], Python: ['career-path-prediction'] };
+export const proofFor = (skill: string) => Array.from(new Set([...DOSSIERS.filter((d) => d.stack.some((x) => x.toLowerCase() === skill.toLowerCase())).map((d) => d.id), ...(PROOF[skill] ?? [])]));
+
+export const REPOS = [
+  { name: 'Ashish-sPortfolio', desc: 'This site: portfolio plus a 3D casino playground.', url: 'https://github.com/ashish10-aga/Ashish-sPortfolio' },
+  { name: 'PixelPeek', desc: 'React, Vite and Tailwind app using the Gemini API.', url: 'https://github.com/ashish10-aga/PixelPeek' },
+  { name: 'tailored-career-prediction', desc: 'KMeans and classifier pipeline over Big Five traits.', url: 'https://github.com/ashish10-aga/tailored-career-prediction' },
+  { name: 'Vibe-commerce', desc: 'Full-stack e-commerce: React, Express, SQLite.', url: 'https://github.com/ashish10-aga/Vibe-commerce' },
+  { name: 'pdf-ai-scoper', desc: 'PDF reader with voice narration and AI chat.', url: 'https://github.com/ashish10-aga/pdf-ai-scoper' },
+  { name: 'Python-dev', desc: 'Python practice and internship exercises.', url: 'https://github.com/ashish10-aga/Python-dev' },
+  { name: 'eye', desc: 'Early experiment with an AI memory system.', url: 'https://github.com/ashish10-aga/eye' },
+];

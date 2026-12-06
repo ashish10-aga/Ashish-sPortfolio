@@ -15,9 +15,9 @@ export const STAGE = {
     { id: 'career-path-prediction', title: 'Career Path Prediction', tag: 'AI / ML research', suit: '♠',
       line: 'A career guidance concept that investigates how Big Five personality traits and video-derived features can inform classification and recommendation workflows.', // SYNC project overview
       stack: ['Python', 'Machine learning', 'Computer vision', 'Data preprocessing'] },                                                   // SYNC project stack
-    { id: 'pixelpeek', title: 'PixelPeek', tag: 'Full-stack web', suit: '♦',
-      line: 'A MERN-oriented image platform that connects a React interface with a Node.js application layer and Unsplash-powered visual discovery.',           // SYNC
-      stack: ['React', 'Node.js', 'MongoDB', 'Express', 'Unsplash API'] },                                                                      // SYNC
+    { id: 'pixelpeek', title: 'PixelPeek', tag: 'Frontend · AI', suit: '♦',
+      line: 'A blur-to-reveal image guessing game with AI hints from Google Gemini.',           // SYNC
+      stack: ['React', 'Vite', 'Tailwind CSS', 'Gemini API', 'Unsplash API'] },                                                                      // SYNC
     { id: 'huffman-compression', title: 'Huffman Compression Tool', tag: 'Algorithms / C++', suit: '♣',
       line: 'A C++ implementation concept centered on frequency counting, Huffman-tree construction, encoding, and decoding.',                                // SYNC
       stack: ['C++', 'Data structures', 'Algorithms'] },                                                                        // SYNC
@@ -28,7 +28,7 @@ export const STAGE = {
   /** Slot reels: exactly 8 entries each. SYNC with profile skills; pad by repeating real skills only. */
   skills: [
     { group: 'Systems', blurb: 'Full-stack interfaces and application layers designed to make useful ideas legible.',
-      reel: ['React', 'Node.js', 'MongoDB', 'Express', 'Unsplash API', 'React', 'Node.js', 'MongoDB'] },
+      reel: ['React', 'Vite', 'Tailwind CSS', 'Gemini API', 'Unsplash API', 'React', 'Vite', 'Tailwind CSS'] },
     { group: 'Intelligence', blurb: 'Grounded AI/ML exploration: preprocessing, model selection, classification, and evaluation.',
       reel: ['Python', 'Machine learning', 'Computer vision', 'Data preprocessing', 'Python', 'Machine learning', 'Computer vision', 'Data preprocessing'] },
     { group: 'Structure', blurb: 'Algorithms, relational data design, and careful problem-solving underneath the surface.',

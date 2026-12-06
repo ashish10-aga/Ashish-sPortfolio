@@ -1,95 +1,123 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence } from 'motion/react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { STAGE } from '@/content/stage';
 import { useHouse } from '@/lib/store';
-import { DOSSIERS, NOTES, STATUS, TICKER, type Dossier, type Persona } from './data';
+import { DOSSIERS, NOTES, PERSONAS, SKILLS, STATUS, proofFor, type Dossier, type Persona } from './data';
+import { Github } from './Github';
 import { Glitch, Scramble } from './Glitch';
 import { Backdrop } from './Backdrop';
 import { Ghosts } from './Ghosts';
-import { Boot } from './Boot';
+import { AshIdentityReveal, INTRO_KEY, introSeen } from './AshIdentityReveal';
 import { Palette, type Cmd } from './Palette';
 import { DossierView } from './Dossier';
 
-const HERO_CTA: Record<Persona, string> = { recruiter: 'Résumé and contact', engineer: 'Read the architecture', founder: 'See what I have shipped', any: 'Open the files' };
-/** The portfolio: a futuristic operator console. The casino is the playground; this is the work. */
+const HERO_CTA: Record<Persona, string> = { any: 'See the work', recruiter: 'Contact me', engineer: 'Read the architecture', founder: 'See what I’ve shipped' };
+const LAB_COUNT = DOSSIERS.filter((d) => d.demo).length;
+type Intro = 'play' | 'done';
+
+/** The portfolio. One signature moment (the AGENTSH reveal), then calm, readable work. */
 export default function Signal() {
   const set = useHouse((s) => s.set);
-  const [booted, setBooted] = useState(false), [persona, setPersona] = useState<Persona>('any'), [open, setOpen] = useState<string | null>(null), [pal, setPal] = useState(false), [hot, setHot] = useState<string | null>(null), [coords, setCoords] = useState('0000, 0000'), [copied, setCopied] = useState(false), [scroll, setScroll] = useState(0), [now, setNow] = useState('');
-  useEffect(() => { try { const p = sessionStorage.getItem('sg-persona') as Persona | null; if (p) { setPersona(p); setBooted(true); } } catch { /* private mode */ } }, []);
-  useEffect(() => {
-    const mv = (e: PointerEvent) => setCoords(`${String(e.clientX).padStart(4, '0')}, ${String(e.clientY).padStart(4, '0')}`);
-    const sc = () => setScroll(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
-    const kd = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal((v) => !v); } };
-    addEventListener('pointermove', mv); addEventListener('scroll', sc, { passive: true }); addEventListener('keydown', kd);
-    const tick = () => setNow(new Date().toLocaleTimeString('en-GB', { hour12: false })); tick(); const id = setInterval(tick, 1000);
-    return () => { removeEventListener('pointermove', mv); removeEventListener('scroll', sc); removeEventListener('keydown', kd); clearInterval(id); };
+  const [intro, setIntro] = useState<Intro>('play'), [introRun, setIntroRun] = useState(0), [revealed, setRevealed] = useState(false);
+  const [persona, setPersona] = useState<Persona>('any'), [open, setOpen] = useState<string | null>(null), [pal, setPal] = useState(false), [hot, setHot] = useState<string | null>(null), [copied, setCopied] = useState(false);
+  const prog = useRef<HTMLDivElement>(null);
+
+  // Decide before the first paint whether the intro plays, so returning visitors never see a flash of it.
+  useLayoutEffect(() => {
+    const force = new URLSearchParams(location.search).get('intro') === '1';
+    if (introSeen() && !force) { setIntro('done'); setRevealed(true); }
+    try { const p = sessionStorage.getItem('sg-persona') as Persona | null; if (p) setPersona(p); } catch { /* private mode */ }
   }, []);
-  useEffect(() => { if (!booted) return; const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 }); document.querySelectorAll('.sg [data-r]').forEach((el) => io.observe(el)); return () => io.disconnect(); }, [booted]);
-  const done = useCallback((p: Persona) => { setPersona(p); setBooted(true); try { sessionStorage.setItem('sg-persona', p); } catch { /* private mode */ } if (p === 'engineer') setTimeout(() => setOpen('the-house'), 700); }, []);
+  useEffect(() => {
+    const sc = () => { if (prog.current) prog.current.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`; };
+    const kd = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal((v) => !v); } };
+    addEventListener('scroll', sc, { passive: true }); addEventListener('keydown', kd);
+    return () => { removeEventListener('scroll', sc); removeEventListener('keydown', kd); };
+  }, []);
+  useEffect(() => {
+    if (!revealed) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+    document.querySelectorAll('.sg [data-r]:not(.in)').forEach((el) => io.observe(el)); return () => io.disconnect();
+  }, [revealed]);
+
+  const handoff = useCallback(() => setRevealed(true), []);
+  const introDone = useCallback(() => setIntro('done'), []);
+  const replay = useCallback(() => { try { sessionStorage.removeItem(INTRO_KEY); } catch { /* ignore */ } setOpen(null); scrollTo({ top: 0 }); setIntroRun((n) => n + 1); setIntro('play'); }, []);
+  const choose = (p: Persona) => { const next = persona === p ? 'any' : p; setPersona(next); try { sessionStorage.setItem('sg-persona', next); } catch { /* private mode */ } };
   const step = useCallback((dir: 1 | -1) => setOpen((id) => { const i = DOSSIERS.findIndex((d) => d.id === id); return DOSSIERS[(i + dir + DOSSIERS.length) % DOSSIERS.length].id; }), []);
   const dossier = useMemo(() => DOSSIERS.find((d) => d.id === open) ?? null, [open]);
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   const play = () => set({ view: 'play', entered: false });
+  const house = () => setOpen('the-house');
   const copyMail = () => { navigator.clipboard?.writeText(STAGE.email as string); setCopied(true); setTimeout(() => setCopied(false), 1600); };
   const actions: Cmd[] = useMemo(() => [
-    ...DOSSIERS.map((d) => ({ id: d.id, label: `Open ${d.title}`, hint: d.tag, run: () => setOpen(d.id) })),
-    { id: 's', label: 'Go to skills', hint: 'section', run: () => go('skills') }, { id: 'n', label: 'Go to technical notes', hint: 'section', run: () => go('notes') }, { id: 'c', label: 'Go to contact', hint: 'section', run: () => go('contact') },
-    ...(STAGE.email ? [{ id: 'm', label: 'Copy email', hint: STAGE.email, run: copyMail }] : []),
-    ...(STAGE.resume ? [{ id: 'r', label: 'Open résumé', hint: 'pdf', run: () => window.open(STAGE.resume as string, '_blank') }] : []),
-    { id: 'g', label: 'Open GitHub', hint: STAGE.github, run: () => window.open(STAGE.github, '_blank') },
-    { id: 'p', label: 'Play the casino', hint: 'Play mode', run: play },
+    ...DOSSIERS.map((d) => ({ id: d.id, label: `Open ${d.title}`, hint: d.demo ? 'live lab' : d.tag, run: () => setOpen(d.id) })),
+    { id: 'w', label: 'Go to work', hint: 'section', run: () => go('files') }, { id: 's', label: 'Go to skills', hint: 'section', run: () => go('skills') },
+    { id: 'gh', label: 'Go to GitHub repositories', hint: 'section', run: () => go('github') }, { id: 'n', label: 'Go to technical notes', hint: 'section', run: () => go('notes') },
+    { id: 'c', label: 'Go to contact', hint: 'section', run: () => go('contact') },
+    ...(STAGE.email ? [{ id: 'm', label: 'Copy email address', hint: STAGE.email, run: copyMail }] : []),
+    ...(STAGE.resume ? [{ id: 'r', label: 'Open résumé', hint: 'PDF', run: () => window.open(STAGE.resume as string, '_blank') }] : []),
+    { id: 'g', label: 'Open GitHub profile', hint: 'github.com', run: () => window.open(STAGE.github, '_blank') },
+    { id: 'p', label: 'Play THE HOUSE casino', hint: '3D game', run: play },
+    { id: 'i', label: 'Replay the intro', hint: 'AGENTSH', run: replay },
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
   const cta = () => { if (persona === 'engineer') setOpen('the-house'); else if (persona === 'recruiter') go('contact'); else go('files'); };
-  const dossiersFor = (s: string) => DOSSIERS.filter((d) => d.stack.some((x) => x.toLowerCase() === s.toLowerCase())).map((d) => d.id);
+
   return (
-    <div className="sg" data-persona={persona}>
-      <Backdrop /><div className="sg-grain" aria-hidden="true" /><Ghosts />
-      <div className="sg-prog" style={{ transform: `scaleX(${scroll})` }} aria-hidden="true" />
-      <AnimatePresence>{!booted && <Boot onDone={done} />}</AnimatePresence>
-      <a className="sg-skip" href="#files">Skip to content</a>
+    <div className={`sg ${revealed ? 'is-live' : ''}`} data-persona={persona}>
+      <noscript><style>{'.ash{display:none!important}.sg [data-r]{opacity:1!important;transform:none!important}.brand-word{visibility:visible!important}'}</style></noscript>
+      <Backdrop /><div className="sg-grain" aria-hidden="true" /><Ghosts active={revealed && intro === 'done'} />
+      <div className="sg-prog" ref={prog} aria-hidden="true" />
+      {intro === 'play' && <AshIdentityReveal key={introRun} onHandoff={handoff} onDone={introDone} />}
+      <a className="sg-skip" href="#files">Skip to the work</a>
       <header className="sg-top">
-        <a className="sg-brand mono" href="#top"><i /> SIGNAL / <Scramble text={STAGE.name.toUpperCase().replace(' ', '.')} /></a>
-        <nav aria-label="Primary"><a href="#files">Files</a><a href="#skills">Skills</a><a href="#notes">Notes</a><a href="#contact">Contact</a></nav>
-        <div className="sg-top-r"><button className="sg-k" onClick={() => setPal(true)} aria-label="Open command palette"><kbd>⌘</kbd><kbd>K</kbd></button><button className="sg-play" onClick={play}>Play the casino <span>↗</span></button></div>
+        <a className="sg-brand" href="#top" aria-label={`${STAGE.name}, home`}>
+          <i /><span className="brand-word" data-brand-word style={{ visibility: intro === 'done' ? 'visible' : 'hidden' }}>A<b>GENT</b>SH</span><span className="brand-name mono">{STAGE.name.toUpperCase()}</span>
+        </a>
+        <nav aria-label="Primary"><a href="#files">Work</a><a href="#skills">Skills</a><a href="#github">GitHub</a><a href="#notes">Notes</a><a href="#contact">Contact</a></nav>
+        <div className="sg-top-r"><button className="sg-k" onClick={() => setPal(true)} aria-label="Search (Command K)"><kbd>⌘</kbd><kbd>K</kbd></button><button className="sg-play" onClick={house}>The House <span>↗</span></button></div>
       </header>
       <main className="sg-main">
         <section id="top" className="sg-hero">
-          <p className="mono sg-eyebrow" data-r><Scramble text={`${STAGE.role.toUpperCase()}  //  ONLINE`} /></p>
+          <p className="mono sg-eyebrow" data-r>{STAGE.role.toUpperCase()} · FULL-STACK + MACHINE LEARNING</p>
           <h1 data-r><Glitch text={STAGE.name} as="span" className="sg-name" /></h1>
-          <p className="sg-lede" data-r>{STAGE.tagline}</p>
-          <div className="sg-cta" data-r><button className="sg-btn pri" onClick={cta}>{HERO_CTA[persona]} <span>→</span></button><button className="sg-btn" onClick={() => setPal(true)}>Command palette <kbd>⌘K</kbd></button></div>
+          <p className="sg-lede" data-r>I build web apps and practical machine-learning tools. {LAB_COUNT} of the projects below run live in your browser, so you can try them instead of taking my word for it.</p>
+          <div className="sg-cta" data-r><button className="sg-btn pri" onClick={cta}>{HERO_CTA[persona]} <span>→</span></button><button className="sg-btn" onClick={() => setPal(true)}>Search <kbd>⌘K</kbd></button></div>
+          <div className="sg-persona" data-r role="group" aria-label="Tailor this page">
+            <span className="mono dim">VIEWING AS</span>
+            {PERSONAS.filter((p) => p.id !== 'any').map((p) => <button key={p.id} aria-pressed={persona === p.id} onClick={() => choose(p.id)}>{p.label}</button>)}
+          </div>
           <div className="sg-tiles" data-r>
             {STATUS.map((s) => <div className="tile" key={s.k}><span className="mono dim">{s.k}</span><p>{s.v}</p></div>)}
-            <div className="tile"><span className="mono dim">LOCAL TIME</span><p className="mono big">{now}</p></div>
-            <div className="tile"><span className="mono dim">POINTER</span><p className="mono big">{coords}</p></div>
+            <div className="tile"><span className="mono dim">LIVE LABS</span><p>{LAB_COUNT} projects you can run on this page</p></div>
           </div>
         </section>
-        <div className="sg-ticker" aria-hidden="true"><div>{[...TICKER, ...TICKER, ...TICKER].map((t, i) => <span key={i}>{t}<i /></span>)}</div></div>
-        <section id="files" className="sg-sec sg-files"><h2 className="mono sg-h" data-r><Scramble text="01 // FILES" /></h2>
+        <section id="files" className="sg-sec sg-files"><h2 className="mono sg-h" data-r><Scramble text="01 // WORK" /></h2>
+          <p className="sg-sub" data-r>Files marked LIVE LAB run right here. Open any file for the problem, the build and the results.</p>
           <div className="sg-bento">{DOSSIERS.map((d, i) => (
-            <button key={d.id} className={`card ${d.flagship ? 'flag' : ''} ${hot && dossiersFor(hot).includes(d.id) ? 'hot' : ''}`} data-r style={{ transitionDelay: `${i * 70}ms` }} onClick={() => setOpen(d.id)}>
-              <span className="mono dim">{d.code}{d.flagship ? '  //  FLAGSHIP' : ''}</span><h3>{d.title}</h3><p>{d.summary}</p>
-              <ul className="chips">{d.stack.slice(0, d.flagship ? 6 : 4).map((s) => <li key={s}>{s}</li>)}</ul><span className="open mono">OPEN FILE →</span><i className="scan" />
+            <button key={d.id} className={`card ${d.flagship ? 'flag' : ''} ${hot && proofFor(hot).includes(d.id) ? 'hot' : ''}`} data-r style={{ transitionDelay: `${i * 70}ms` }} onClick={() => setOpen(d.id)}>
+              <span className="mono dim">{d.code}{d.flagship ? '  //  FLAGSHIP' : ''}{d.demo ? '  //  LIVE LAB' : ''}</span><h3>{d.title}</h3><p>{d.summary}</p>
+              <ul className="chips">{d.stack.slice(0, d.flagship ? 6 : 4).map((s) => <li key={s}>{s}</li>)}</ul><span className="open mono">VIEW PROJECT →</span><i className="scan" />
             </button>))}</div>
         </section>
-        <section id="skills" className="sg-sec"><h2 className="mono sg-h" data-r><Scramble text="02 // SKILLS WITH PROOF" /></h2>
-          <p className="sg-sub" data-r>Hover a skill to light up the files where I used it.</p>
-          <div className="sg-skills">{STAGE.skills.map((g, i) => (<div key={g.group} data-r style={{ transitionDelay: `${i * 80}ms` }}><h3 className="mono">{g.group}</h3><p>{g.blurb}</p>
-            <ul className="chips big">{Array.from(new Set(g.reel)).map((s) => <li key={s} tabIndex={0} className={dossiersFor(s).length ? 'has' : ''} onMouseEnter={() => setHot(s)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(s)} onBlur={() => setHot(null)}>{s}</li>)}</ul></div>))}</div>
+        <section id="skills" className="sg-sec"><h2 className="mono sg-h" data-r><Scramble text="02 // SKILLS" /></h2>
+          <p className="sg-sub" data-r>Hover or focus a skill to highlight the projects that use it.</p>
+          <div className="sg-skills">{SKILLS.map((g, i) => (<div key={g.group} data-r style={{ transitionDelay: `${i * 80}ms` }}><h3 className="mono">{g.group}</h3><p>{g.blurb}</p>
+            <ul className="chips big">{g.items.map((x) => <li key={x} tabIndex={0} className={proofFor(x).length ? 'has' : ''} onMouseEnter={() => setHot(x)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(x)} onBlur={() => setHot(null)}>{x}</li>)}</ul></div>))}</div>
         </section>
-        <section id="notes" className="sg-sec"><h2 className="mono sg-h" data-r><Scramble text="03 // TECHNICAL NOTES" /></h2>
+        <section id="github" className="sg-sec"><h2 className="mono sg-h" data-r><Scramble text="03 // GITHUB" /></h2><Github /></section>
+        <section id="notes" className="sg-sec"><h2 className="mono sg-h" data-r><Scramble text="04 // NOTES" /></h2>
           <div className="sg-notes">{NOTES.map((n, i) => (<details key={n.id} data-r style={{ transitionDelay: `${i * 70}ms` }}><summary><span className="mono dim">N-0{i + 1}</span><b>{n.t}</b><i>+</i></summary><p>{n.d}</p></details>))}</div>
         </section>
-        <section id="contact" className="sg-sec sg-contact"><h2 className="mono sg-h" data-r><Scramble text="04 // OPEN CHANNEL" /></h2>
+        <section id="contact" className="sg-sec sg-contact"><h2 className="mono sg-h" data-r><Scramble text="05 // CONTACT" /></h2>
           <p className="sg-big" data-r>Let&apos;s build something that works.</p>
           <div className="sg-cta" data-r>
-            {STAGE.email && <button className="sg-btn pri" onClick={copyMail}>{copied ? 'Copied' : STAGE.email}</button>}
-            {STAGE.resume && <a className="sg-btn" href={STAGE.resume} target="_blank" rel="noreferrer">Résumé ↗</a>}
+            {STAGE.email && <button className="sg-btn pri" onClick={copyMail}>{copied ? 'Email copied' : `Copy ${STAGE.email}`}</button>}
+            {STAGE.resume && <a className="sg-btn" href={STAGE.resume} target="_blank" rel="noreferrer">Download résumé ↗</a>}
             <a className="sg-btn" href={STAGE.github} target="_blank" rel="noreferrer">GitHub ↗</a>
           </div>
         </section>
-        <footer className="sg-foot mono"><span>SIGNAL v0.1</span><span>Built with Next.js, React, GSAP, Motion and a GLSL shader</span><button onClick={play}>Play the casino ↗</button></footer>
+        <footer className="sg-foot mono"><span>AGENTSH · {STAGE.name}</span><button onClick={replay}>Replay intro</button><button onClick={house}>The House ↗</button></footer>
       </main>
       <DossierView d={dossier as Dossier | null} onClose={() => setOpen(null)} onStep={step} />
       <Palette open={pal} onClose={() => setPal(false)} actions={actions} />

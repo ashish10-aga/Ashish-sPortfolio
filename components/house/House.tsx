@@ -24,7 +24,6 @@ import { Gate } from './ui/Gate';
 import { Hud } from './ui/Hud';
 import { Overlays } from './ui/Overlays';
 import { Cursor } from './ui/Cursor';
-import { Choose } from './ui/Choose';
 import Signal from './signal/Signal';
 import { PlayUI } from './ui/PlayUI';
 import { Joystick } from './ui/Joystick';
@@ -60,7 +59,7 @@ export default function House({ children }: { children?: ReactNode }) {
     const qv = q.get('view'); if (qv === 'simple' || qv === 'portfolio') useHouse.setState({ view: 'portfolio' }); else if (qv === 'play') useHouse.setState({ view: 'play' });
     if (at === 'floor') { const last = sessionStorage.getItem('house-last'); useHouse.setState({ view: last === 'play' ? 'play' : 'portfolio', entered: last === 'play' }); }
   }, []);
-  useEffect(() => { if (view !== 'choose') try { sessionStorage.setItem('house-last', view); } catch {} }, [view]);
+  useEffect(() => { try { sessionStorage.setItem('house-last', view); } catch {} }, [view]);
 
   // the casino engine only exists while you are in the casino
   // Play mode: no scrolling at all. You walk.
@@ -84,7 +83,6 @@ export default function House({ children }: { children?: ReactNode }) {
   const casino = view === 'play' && mounted && tier !== 'none';
   return (
     <div className="house-root">
-      {view === 'choose' && <Choose />}
       {view === 'portfolio' && <Signal />}
       {casino && (<>
         <Guard><Stage onOpen={onOpen} onEgg={onEgg} play /></Guard>

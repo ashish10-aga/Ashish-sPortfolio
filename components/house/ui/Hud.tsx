@@ -30,7 +30,6 @@ export function Hud() {
             : NAV.map((n) => <button key={n.label} onClick={() => goTrack(n.track)} aria-current={active === n.track ? 'true' : undefined} data-cursor="GO">{n.label}</button>)}
           {play ? <button className="skip" onClick={() => { audio.set(false); set({ view: 'portfolio', entered: false, mode: 'tour', seat: -1 }); }} data-cursor="PORTFOLIO">Portfolio</button>
             : <button className="skip" onClick={() => swap('play')} data-cursor="PLAY">Play the games</button>}
-          {!play && <button className="skip" onClick={() => { audio.set(false); set({ view: 'simple', entered: false }); }}>Simple version</button>}
         </nav>
         <div className="tools">
           {play && <div className="chips" aria-live="polite" aria-label={`${chips} chips`}><i className="coin" />{shown.toLocaleString('en-IN')}</div>}

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Dossier } from './data';
 import { Glitch, Scramble } from './Glitch';
+import { Lab } from './Lab';
 
 function Diagram({ nodes, note }: { nodes: string[]; note?: string }) {
   return (
@@ -15,11 +16,12 @@ function Diagram({ nodes, note }: { nodes: string[]; note?: string }) {
 
 /** The content of a file. Used by the full-screen view and by the standalone case-study pages. */
 export function DossierBody({ d }: { d: Dossier }) {
-  const none = !d.problem && !d.built && !d.results && !d.resultsText && !d.archNotes;
+  const none = !d.problem && !d.built && !d.results && !d.resultsText && !d.archNotes && !d.howItWorks && !d.demo;
   return (
     <>
       <header className="dos-head"><p className="mono dim">{d.tag}</p><h2><Glitch text={d.title} /></h2><p className="dos-sum">{d.summary}</p><ul className="chips">{d.stack.map((s) => <li key={s}>{s}</li>)}</ul></header>
       <div className="dos-grid">
+        <Lab d={d} />
         {d.role && <section><h3 className="mono">ROLE</h3><p>{d.role}</p></section>}
         {d.problem && <section><h3 className="mono">PROBLEM</h3><p>{d.problem}</p></section>}
         {d.built && <section className="wide"><h3 className="mono">WHAT I BUILT</h3><ul className="built">{d.built.map((b) => <li key={b}>{b}</li>)}</ul></section>}
@@ -28,6 +30,7 @@ export function DossierBody({ d }: { d: Dossier }) {
         {d.decisions && <section className="wide"><h3 className="mono">KEY DECISIONS</h3><div className="decs">{d.decisions.map((x, i) => <article key={x.t}><b className="mono">0{i + 1}</b><h4>{x.t}</h4><p>{x.d}</p></article>)}</div></section>}
         {d.results && <section className="wide"><h3 className="mono">RESULTS</h3><dl className="res">{d.results.map((r) => <div key={r.k}><dd>{r.v}</dd><dt className="mono">{r.k}</dt></div>)}</dl></section>}
         {d.resultsText && <section className="wide"><h3 className="mono">RESULTS</h3><ul className="built">{d.resultsText.map((b) => <li key={b}>{b}</li>)}</ul></section>}
+        {d.howItWorks && <section className="wide"><h3 className="mono">HOW IT WORKS</h3><ul className="built">{d.howItWorks.map((b) => <li key={b}>{b}</li>)}</ul></section>}
         {d.limits && <section><h3 className="mono">LIMITATIONS</h3><ul className="built">{d.limits.map((b) => <li key={b}>{b}</li>)}</ul></section>}
         {d.learned && <section><h3 className="mono">WHAT I LEARNED</h3><p>{d.learned}</p></section>}
         {d.next && <section><h3 className="mono">NEXT</h3><ul className="built">{d.next.map((n) => <li key={n}>{n}</li>)}</ul></section>}

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 export type Tier = 'high' | 'mid' | 'low' | 'none';
 interface S {
-  tier: Tier; mode: 'tour' | 'explore'; view: 'choose' | 'simple' | 'portfolio' | 'play'; seat: number; reduced: boolean; sound: boolean; entered: boolean; quick: boolean;
+  tier: Tier; mode: 'tour' | 'explore'; view: 'portfolio' | 'play'; seat: number; reduced: boolean; sound: boolean; entered: boolean; quick: boolean;
   chips: number; awarded: Record<string, boolean>; toast: string | null; hoverLabel: string | null;
   set: (p: Partial<S>) => void;
   adjust: (delta: number) => void;
@@ -9,7 +9,7 @@ interface S {
 }
 const KEY = 'house-v1';
 export const useHouse = create<S>((set, get) => ({
-  tier: 'high', mode: 'tour', view: 'choose', seat: -1, reduced: false, sound: false, entered: false, quick: false,
+  tier: 'high', mode: 'tour', view: 'portfolio', seat: -1, reduced: false, sound: false, entered: false, quick: false,
   chips: 0, awarded: {}, toast: null, hoverLabel: null,
   set: (p) => set(p),
   adjust: (delta) => { const chips = Math.max(0, get().chips + delta); try { localStorage.setItem(KEY, JSON.stringify({ chips, awarded: get().awarded })); } catch {} set({ chips }); },

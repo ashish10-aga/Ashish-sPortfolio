@@ -29,7 +29,7 @@ export function fromProfile(id: string): Partial<Dossier> {
   return {
     role: str(first(p, ['role', 'myRole', 'contribution'])), problem: str(first(p, ['problem', 'challenge', 'motivation'])),
     built: list(first(p, ['built', 'highlights', 'features', 'achievements', 'whatIBuilt'])),
-    archNotes: list(first(p, ['architecture', 'design', 'approach'])), limits: list(first(p, ['limitations', 'tradeoffs', 'constraints'])),
+    archNotes: list(first(p, ['architecture', 'design', 'approach'])), limits: list(first(p, ['limitations', 'limitation', 'tradeoffs', 'constraints'])),
     resultsText: list(first(p, ['results', 'outcome', 'outcomes', 'impact', 'metrics'])), learned: str(first(p, ['learned', 'lessons', 'reflection'])),
     next: list(first(p, ['nextSteps', 'next', 'futureWork', 'roadmap'])), ...(links.length ? { links } : {}),
   };

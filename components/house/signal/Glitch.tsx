@@ -1,15 +1,13 @@
 'use client';
 import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react';
 
-/** Heading glitch: an RGB-split slice that fires on a slow random timer and on hover. Short, and never on body copy. */
+/** Heading glitch: a short RGB-split slice on hover. Never on body copy. */
 export function Glitch({ text, as: Tag = 'span', className = '' }: { text: string; as?: ElementType; className?: string }) {
-  const [on, setOn] = useState(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let alive = true; const fire = () => { if (!alive) return; setOn(true); setTimeout(() => alive && setOn(false), 420); timer.current = setTimeout(fire, 3800 + Math.random() * 6200); };
-    timer.current = setTimeout(fire, 1200 + Math.random() * 2500); return () => { alive = false; clearTimeout(timer.current); };
-  }, []);
-  return <Tag className={`gl ${on ? 'on' : ''} ${className}`} data-t={text} onMouseEnter={() => { setOn(true); setTimeout(() => setOn(false), 420); }}>{text}</Tag>;
+  const [on, setOn] = useState(false), t = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(t.current), []);
+  // Hover only: the glitch answers the visitor, it never fires on its own.
+  const fire = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; setOn(true); clearTimeout(t.current); t.current = setTimeout(() => setOn(false), 420); };
+  return <Tag className={`gl ${on ? 'on' : ''} ${className}`} data-t={text} onMouseEnter={fire}>{text}</Tag>;
 }
 
 const CH = '!<>-_\\/[]{}=+*^?#01';
@@ -21,6 +19,6 @@ export function Scramble({ text, children, className = '' }: { text: string; chi
     const tick = () => { const p = Math.min(1, (performance.now() - t0) / dur); setOut(text.split('').map((c, i) => (c === ' ' || i < p * text.length ? c : CH[Math.floor(Math.random() * CH.length)])).join('')); if (p < 1) raf.current = requestAnimationFrame(tick); };
     tick();
   };
-  useEffect(() => { run(); return () => cancelAnimationFrame(raf.current); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [text]);
+  useEffect(() => { run(); return () => cancelAnimationFrame(raf.current); }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   return <span className={className} onMouseEnter={run} aria-label={text}>{out}{children}</span>;
 }
