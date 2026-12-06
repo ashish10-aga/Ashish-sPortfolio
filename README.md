@@ -1,43 +1,39 @@
-# CODE / COSMOS
+# Ashish Agarwal: portfolio + THE HOUSE
 
-A cinematic, accessible personal portfolio for software engineering and AI/ML work. It combines one persistent React Three Fiber world with a conventional, semantic editorial portfolio—so the site remains useful when motion or WebGL is unavailable.
+My portfolio, plus a walkable 3D casino I built from scratch.
 
-## Run locally
+- **Portfolio (AGENTSH):** a short identity intro, a real-time 3D hero, a GSAP scroll story, and live labs that run in the browser (a Huffman encoder, a SQL sandbox, a career-prediction model and the casino engines).
+- **THE HOUSE:** a first-person 3D casino with a moving crowd, 22 slot machines, roulette and blackjack. Every game runs on a pure TypeScript engine, and every outcome comes from secure randomness.
 
+## Stack
+Next.js 15 · React 19 · TypeScript · React Three Fiber / Three.js · GSAP · Motion · Zustand · Playwright
+
+## Run it
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:3000
 ```
 
-Open `http://localhost:3000`.
-
-## Validate
-
+## Checks
 ```bash
-npm run typecheck
-npm run lint
-npm run build
-npm run test:e2e
+npm run typecheck && npm run lint && npm run build
+npx playwright test
 ```
 
-## Architecture
+## Layout
+```
+app/          routes, global styles
+components/   house/ (3D casino), house/signal/ (portfolio UI, labs)
+lib/          game engines, audio, state, math
+content/      all copy and project data (edit here, not in components)
+public/       3D character model, SQL engine (WASM), fonts
+tests/        Playwright end-to-end tests
+```
 
-- `app/`: Next.js App Router pages and global styling
-- `components/3d/`: one persistent WebGL world with scroll-driven camera waypoints, project objects, the research lab, and workstation
-- `components/`: interactive portfolio layer
-- `content/profile.ts`: shared, typed source for portfolio copy, projects, and case studies
-- `tests/`: Playwright coverage for project focus, routes, desktop/mobile navigation, overflow, and reduced motion
+## Other projects
+[Career Prediction](https://github.com/ashish10-aga/tailored-career-prediction) ·
+[PixelPeek](https://github.com/ashish10-aga/PixelPeek) ·
+[PDF AI Scoper](https://github.com/ashish10-aga/pdf-ai-scoper) ·
+[Vibe Commerce](https://github.com/ashish10-aga/Vibe-commerce)
 
-## Experience architecture
-
-The camera travels through six deterministic states as the natural document scrolls: entry, portal approach, universe overview, engineering lab, workstation, and contact finale. Selecting a project from either the editorial index or an interactive 3D object enters project focus; **Return to overview** releases focus and resumes the scroll journey. GSAP ScrollTrigger only observes scroll progress—it does not hijack scrolling.
-
-The canvas is dynamically imported, limits device pixel ratio, reuses procedural geometry/materials, and is surrounded by an error boundary. If it cannot initialize, the semantic portfolio, project controls, links, and case studies remain usable.
-
-## Content notes
-
-Project descriptions only make claims supported by the supplied specification and linked public repositories. The Huffman and airline case studies deliberately flag unconfirmed implementation details instead of fabricating evidence. Update `content/profile.ts` when source documentation becomes available. Résumé and LinkedIn details remain intentionally unpopulated until supplied by the owner.
-
-## Deployment
-
-The app uses no environment variables. Build with `npm run build` and deploy to any standard Next.js-compatible provider.
+© Ashish Agarwal. All rights reserved.

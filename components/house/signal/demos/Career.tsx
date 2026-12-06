@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 const TRAITS = ['Openness', 'Conscientiousness', 'Extraversion', 'Agreeableness', 'Neuroticism'] as const;
 /** Same pipeline as the repository: StandardScaler, then KMeans (k=4), then the cluster-to-career mapping from assign_career(). */
-const CAREERS = ['Data Analyst, Business Analyst, Project Manager', 'Software Developer, Engineer, Researcher', 'Artist, Designer, Scientist, Writer', 'HR, Product Manager, Customer Success, Teaching'];
+const CAREERS = ['Data Analyst, Business Analyst, Project Manager', 'Software Developer, Technical Specialist, Engineer', 'Artist, Researcher, Freelancer, Startup Roles', 'HR, Product Manager, Customer Success, Teaching']; // exactly assign_career()
 const NAMES = ['Structured and analytical', 'Independent and technical', 'Creative and curious', 'People-centred'];
 /** Illustrative scaler and centroids. The real dataset is private, so these are not the trained values. */
 const MEAN = [3.4, 3.2, 3.0, 3.7, 2.9], STD = [0.6, 0.65, 0.8, 0.55, 0.8];

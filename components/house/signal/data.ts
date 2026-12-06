@@ -1,5 +1,6 @@
 import { STAGE } from '@/content/stage';
 import { fromProfile } from './adapter';
+import { LIVE } from '@/content/live';
 
 /** A dossier is one "file" in the portfolio. Sections render only when present, so nothing is ever invented. */
 export interface Dossier {
@@ -17,10 +18,13 @@ export interface Dossier {
 export const EXTRA: Record<string, Partial<Dossier>> = {
   'career-path-prediction': {
     demo: 'career', repo: 'https://github.com/ashish10-aga/tailored-career-prediction', stack: ['Python', 'scikit-learn', 'pandas', 'KMeans', 'Random Forest', 'SVM', 'KNN'],
-    built: ['Standardized the five Big Five trait scores and clustered respondents with KMeans (k=4).', 'Mapped each cluster to a career family: analyst and project roles, software and technical roles, creative and research roles, and people-focused roles.', 'Trained Random Forest, SVM and KNN classifiers on the cluster labels.', 'Saved the model with joblib and wrote a prediction snippet for new individuals.'],
+    built: ['Standardized the five Big Five trait scores and clustered respondents with KMeans (k=4).', 'Mapped each cluster to a career family: analyst and project roles, software and technical roles, creative and research roles, and people-focused roles.', 'Trained Random Forest, SVM and KNN classifiers on the cluster labels.', 'Saved the model with joblib and wrote a prediction snippet for new individuals.', 'Shipped it as a FastAPI web app with a ranked list of career families and a trait radar.'],
     limits: ['The respondent dataset is private, so it is not in the repository and the live lab uses illustrative centroids.', 'Cluster labels are a modelling choice, not ground truth about anyone’s career.'],
   },
-  pixelpeek: { stack: ['React', 'Vite', 'Tailwind CSS', 'Gemini API'], repo: 'https://github.com/ashish10-aga/PixelPeek', liveUrl: null /* SYNC: put the Vercel URL here, e.g. 'https://your-app.vercel.app' */ },
+  pixelpeek: {
+    stack: ['React', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Gemini API', 'Unsplash API', 'Vercel Functions'], repo: 'https://github.com/ashish10-aga/PixelPeek',
+    built: ['A guessing game: a blurred photo sharpens as AI hints get more specific.', 'Gemini and Unsplash calls run in Vercel serverless functions, so no API key reaches the browser.', 'Prompts are built on the server, so the endpoint cannot be used as an open AI proxy.', 'A one-use preload queue means photos never repeat, with photographer credit per Unsplash guidelines.'],
+  },
   'huffman-compression': {
     demo: 'huffman', stack: ['C++', 'Algorithms', 'Data structures'],
     problem: 'Store text in fewer bits without losing anything, by giving frequent symbols shorter codes.',
@@ -32,11 +36,11 @@ export const EXTRA: Record<string, Partial<Dossier>> = {
   },
   'vibe-commerce': {
     repo: 'https://github.com/ashish10-aga/Vibe-commerce', stack: ['React', 'Material UI', 'Node.js', 'Express', 'SQLite', 'REST APIs'],
-    built: ['A product catalog with a detail modal and a cart that updates in real time.', 'A responsive React 18 front end using Material UI and React Router.', 'A Node and Express API with SQLite storage, called from the client with Axios.'],
+    built: ['A product catalog with a detail modal and a cart that updates in real time.', 'A responsive React front end using Material UI and React Router.', 'A Node and Express API with SQLite storage. Every visitor gets a private cart.', 'Checkout prices the order on the server from its own catalogue, so a tampered client total is ignored.', 'Nine API tests run against a real in-memory database.'],
   },
   'pdf-ai-scoper': {
-    repo: 'https://github.com/ashish10-aga/pdf-ai-scoper', stack: ['React', 'TypeScript', 'Vite', 'Groq (LLM)', 'Web Speech'],
-    built: ['A PDF viewer with canvas rendering, zoom and drag-and-drop upload.', 'A voice narrator that reads the document in 12+ languages at 0.75x to 2x speed.', 'An AI document chat powered by Groq (Llama 3.3 70B and 3.1 8B).', 'Client-side caching and code splitting with React.lazy to keep the first load small.'],
+    repo: 'https://github.com/ashish10-aga/pdf-ai-scoper', stack: ['React', 'TypeScript', 'Vite', 'Groq (LLM)', 'Web Speech', 'Vercel Functions'],
+    built: ['A PDF viewer with canvas rendering, zoom and drag-and-drop upload.', 'A voice narrator that reads the document in 12+ languages at 0.75x to 2x speed.', 'An AI document chat powered by Groq (Llama 3.3 70B and 3.1 8B), called through a serverless proxy that keeps the key off the client.', 'Client-side caching and code splitting with React.lazy to keep the first load small.'],
   },
 };
 
@@ -97,7 +101,11 @@ export const NOTES = [
 export const PERSONAS = [{ id: 'recruiter', label: 'Recruiter' }, { id: 'engineer', label: 'Engineer' }, { id: 'founder', label: 'Founder' }, { id: 'any', label: 'Just browsing' }] as const;
 export type Persona = (typeof PERSONAS)[number]['id'];
 DOSSIERS.push(...MORE.map((m, i) => ({ id: m.id, code: `D-0${STAGE.projects.length + i + 1}`, title: m.title, tag: m.tag, summary: m.line, stack: [], links: [{ label: 'Repository', href: EXTRA[m.id].repo as string }], ...EXTRA[m.id] }) as Dossier));
-for (const d of DOSSIERS) if (d.repo && !d.links?.some((l) => l.href === d.repo)) d.links = [...(d.links ?? []), { label: 'Repository', href: d.repo }];
+for (const d of DOSSIERS) {
+  if (LIVE[d.id]) d.liveUrl = LIVE[d.id];
+  if (d.liveUrl) d.links = [{ label: 'Live site', href: d.liveUrl }, ...(d.links ?? []).filter((l) => l.href !== d.liveUrl)];
+  if (d.repo && !d.links?.some((l) => l.href === d.repo)) d.links = [...(d.links ?? []), { label: 'Repository', href: d.repo }];
+}
 
 export const SKILLS = [
   { group: 'Languages', blurb: 'What I write.', items: ['Python', 'TypeScript', 'JavaScript', 'C++', 'SQL', 'Rust'] },

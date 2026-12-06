@@ -1,10 +1,26 @@
+# dependencies and builds
 node_modules
 .next
 out
-.env*
-!.env.example
-*.log
+.vercel
 *.tsbuildinfo
+next-env.d.ts
+
+# tests
 playwright-report
 test-results
+
+# secrets: never commit keys
+.env*
+!.env.example
+
+# notes and docs: only the README is published
+*.md
+!README.md
+
+# OS / editor
 .DS_Store
+.vscode
+.idea
+.history
+*.log
