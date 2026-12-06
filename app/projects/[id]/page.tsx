@@ -1,9 +1,27 @@
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import { projectById, projects } from "@/content/profile";
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { DOSSIERS } from '@/components/house/signal/data';
+import { DossierBody } from '@/components/house/signal/Dossier';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/jetbrains-mono';
+import '@/app/signal.css';
 
-export function generateStaticParams() { return projects.map(({ id }) => ({ id })); }
-export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
-  const project = projectById((await params).id); if (!project) notFound();
-  return <main className="case"><header className="nav"><Link href="/" className="brand">CODE <i>/</i> COSMOS</Link><Link href="/#work">← PROJECT INDEX</Link></header><div className="case-hero"><span>{project.number} — {project.category.toUpperCase()}</span><h1>{project.title}</h1><p>{project.overview}</p>{project.repository && <a className="button orange" href={project.repository} target="_blank" rel="noreferrer">VIEW VERIFIED REPOSITORY ↗</a>}</div><div className="case-grid"><section><h2>ARCHITECTURE</h2><ol>{project.architecture.map((stage) => <li key={stage}>{stage}</li>)}</ol></section><section><h2>IMPLEMENTATION NOTES</h2><p><b>Challenge.</b> {project.challenge}</p><p><b>Limitations.</b> {project.limitation}</p><p><b>Next.</b> {project.next}</p></section><section><h2>STACK</h2><p>{project.stack.join(" / ")}</p></section></div></main>;
+export function generateStaticParams() { return DOSSIERS.map((d) => ({ id: d.id })); }
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params; const d = DOSSIERS.find((x) => x.id === id);
+  return d ? { title: `${d.title} | Ashish Agarwal`, description: d.summary } : {};
+}
+/** Standalone case study, in the same system as the portfolio. Server-rendered, readable without JavaScript. */
+export default async function CaseStudy({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params; const i = DOSSIERS.findIndex((x) => x.id === id); if (i < 0) notFound();
+  const d = DOSSIERS[i], prev = DOSSIERS[(i - 1 + DOSSIERS.length) % DOSSIERS.length], next = DOSSIERS[(i + 1) % DOSSIERS.length];
+  return (
+    <div className="sg cs">
+      <a className="sg-skip" href="#main">Skip to content</a>
+      <nav className="cs-top" aria-label="Case study"><Link href="/?view=portfolio">← Portfolio</Link><Link href="/?view=play">Play the casino ↗</Link></nav>
+      <main id="main" className="cs-body"><DossierBody d={d} /></main>
+      <nav className="cs-nav" aria-label="Other files"><Link href={`/projects/${prev.id}`}>← {prev.title}</Link><Link href={`/projects/${next.id}`}>{next.title} →</Link></nav>
+    </div>
+  );
 }

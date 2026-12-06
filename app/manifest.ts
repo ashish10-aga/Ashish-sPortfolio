@@ -1,0 +1,1 @@
+export default function manifest() { return { name: 'THE HOUSE | Ashish Agarwal', short_name: 'THE HOUSE', description: 'Software engineer portfolio and 3D casino playground.', start_url: '/', display: 'standalone', background_color: '#06070A', theme_color: '#06070A', icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }] }; }
