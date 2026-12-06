@@ -32,11 +32,29 @@ test.describe('AGENTSH intro', () => {
 
 test.describe('Portfolio', () => {
   // Wait for hydration (.is-live is client-only): keyboard shortcuts cannot work before the page's JavaScript runs.
-  test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.sg.is-live')).toBeAttached(); });
-  test('shows 7 projects, 4 skill groups and the GitHub section', async ({ page }) => {
-    await expect(page.locator('.card')).toHaveCount(7);
-    await expect(page.locator('.sg-skills h3')).toHaveCount(4);
-    await expect(page.locator('.gh-card')).toHaveCount(7);
+  test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
+  test('shows 8 projects in the index, on the desk list and 4 skill cubes', async ({ page }) => {
+    await expect(page.locator('.ix-row')).toHaveCount(8);
+    await expect(page.locator('.st-list button')).toHaveCount(8);
+    await expect(page.locator('.cube')).toHaveCount(4);
+  });
+  test('a polaroid can be thrown around, and a tap opens its project', async ({ page }) => {
+    const pol = page.getByRole('button', { name: 'Open Career Prediction project' });
+    await expect(pol).toBeVisible(); await page.waitForTimeout(1800);
+    const a = (await pol.boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+    await page.mouse.move(a.x - 120, a.y + 140, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(600);
+    const b = (await pol.boundingBox())!; expect(Math.abs(b.x - a.x) + Math.abs(b.y - a.y)).toBeGreaterThan(40);
+    await expect(page.locator('.sg-dos')).toHaveCount(0);
+    await pol.click(); await expect(page.locator('.sg-dos h2')).toContainText('Career');
+  });
+  test('the scratch card reveals the email without scratching', async ({ page }) => {
+    await page.getByRole('button', { name: 'Reveal without scratching' }).click();
+    await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible();
+  });
+  test('the desk list and the index open projects', async ({ page }) => {
+    await page.locator('.st-list button', { hasText: 'Vibe Commerce' }).click(); await expect(page.locator('.sg-dos h2')).toContainText('Vibe');
+    await page.keyboard.press('Escape'); await page.locator('.ix-row button', { hasText: 'PixelPeek' }).click(); await expect(page.locator('.sg-dos h2')).toContainText('PixelPeek');
   });
   test('the palette opens the right file every time', async ({ page }) => {
     for (const [q, title] of [['huffman', 'Huffman'], ['airline', 'Airline'], ['pixelpeek', 'PixelPeek'], ['career', 'Career']]) {
@@ -46,9 +64,6 @@ test.describe('Portfolio', () => {
   });
   test('Huffman lab decodes losslessly', async ({ page }) => { await openFile(page, 'huffman'); await expect(page.locator('.sg-dos .lab-stats')).toContainText('PASS'); });
   test('SQL lab returns rows', async ({ page }) => { await openFile(page, 'airline'); await expect(page.locator('.sg-dos .lab-result tbody tr').first()).toBeVisible({ timeout: 30000 }); });
-  test('persona changes the main call to action', async ({ page }) => {
-    await page.getByRole('button', { name: 'Recruiter' }).click(); await expect(page.getByRole('button', { name: 'Contact me' })).toBeVisible();
-  });
   test('the casino launches from the flagship file', async ({ page }) => {
     await openFile(page, 'inside the house'); await page.getByRole('button', { name: 'Launch THE HOUSE' }).click();
     await expect(page.getByRole('button', { name: 'Enter silently' })).toBeVisible({ timeout: 60000 });

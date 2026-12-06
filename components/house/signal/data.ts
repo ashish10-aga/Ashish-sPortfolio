@@ -16,6 +16,10 @@ export interface Dossier {
 /** SYNC with content/profile.ts: for each project id, merge in role, problem, built, architecture, results, links, learned.
  *  Leave a field out when profile.ts has nothing for it. The UI hides empty sections. */
 export const EXTRA: Record<string, Partial<Dossier>> = {
+  portfolio: {
+    stack: ['Next.js', 'React Three Fiber', 'GSAP ScrollTrigger', 'Motion', 'Lenis', 'Canvas 2D'], repo: 'https://github.com/ashish10-aga/Ashish-sPortfolio',
+    built: ['A hero of physical objects you can drag and throw: a record, polaroids, a keychain and a scratch card that hides my email.', 'A 3D studio the camera flies into as you scroll, where each object on the desk opens a project.', 'A project index whose previews follow the cursor with a refraction distortion, and skill cubes you can grab and spin.', 'Every effect respects reduced motion, works with a keyboard and keeps a plain path for recruiters.'],
+  },
   'career-path-prediction': {
     demo: 'career', repo: 'https://github.com/ashish10-aga/tailored-career-prediction', stack: ['Python', 'scikit-learn', 'pandas', 'KMeans', 'Random Forest', 'SVM', 'KNN'],
     built: ['Standardized the five Big Five trait scores and clustered respondents with KMeans (k=4).', 'Mapped each cluster to a career family: analyst and project roles, software and technical roles, creative and research roles, and people-focused roles.', 'Trained Random Forest, SVM and KNN classifiers on the cluster labels.', 'Saved the model with joblib and wrote a prediction snippet for new individuals.', 'Shipped it as a FastAPI web app with a ranked list of career families and a trait radar.'],
@@ -80,6 +84,7 @@ const stripUndef = <T extends object>(o: T): Partial<T> => Object.fromEntries(Ob
 const MORE = [
   { id: 'vibe-commerce', title: 'Vibe Commerce', tag: 'Full-stack e-commerce', line: 'A full-stack shopping app: React front end, Express API and SQLite storage.' },
   { id: 'pdf-ai-scoper', title: 'PDF AI Scoper', tag: 'LLM · document tools', line: 'Read a PDF, have it narrated in your language, and ask it questions.' },
+  { id: 'portfolio', title: 'This portfolio', tag: 'Interaction design · WebGL', line: 'The page you are on: a desk of objects you can throw around, a 3D studio you scroll into, and labs that run real code.' },
 ];
 export const DOSSIERS: Dossier[] = [
   FLAGSHIP,

@@ -24,7 +24,7 @@ import { Gate } from './ui/Gate';
 import { Hud } from './ui/Hud';
 import { Overlays } from './ui/Overlays';
 import { Cursor } from './ui/Cursor';
-import Signal from './signal/Signal';
+import Wow from '@/components/wow/Wow';
 import { PlayUI } from './ui/PlayUI';
 import { Joystick } from './ui/Joystick';
 
@@ -83,7 +83,7 @@ export default function House({ children }: { children?: ReactNode }) {
   const casino = view === 'play' && mounted && tier !== 'none';
   return (
     <div className="house-root">
-      {view === 'portfolio' && <Signal />}
+      {view === 'portfolio' && <Wow />}
       {casino && (<>
         <Guard><Stage onOpen={onOpen} onEgg={onEgg} play /></Guard>
         <Overlays onOpen={onOpen} /><PlayUI /><Hud /><Cursor /><Joystick /><Gate />
