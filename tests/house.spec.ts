@@ -13,7 +13,7 @@ test.describe('AGENTSH intro', () => {
     await expect(page.locator('.ash')).toBeVisible();
     await expect(page.locator('.ash')).toHaveCount(0, { timeout: 9000 });
     await expect(page.locator('[data-brand-word]')).toBeVisible();
-    await page.locator('.top .btn.pri').click(); await page.getByRole('button', { name: 'Back to the portfolio' }).click();
+    await page.locator('.hero .btn', { hasText: 'Enter THE HOUSE' }).click(); await page.getByRole('button', { name: 'Back to the portfolio' }).click();
     await expect(page.locator('.wow')).toBeVisible(); await expect(page.locator('.ash')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('.ash')).toBeVisible();
@@ -69,7 +69,7 @@ test.describe('Portfolio', () => {
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 1500);
   });
   test('THE HOUSE always has a way back to the portfolio', async ({ page }) => {
-    await page.locator('.top .btn.pri').click();
+    await page.locator('.hero .btn', { hasText: 'Enter THE HOUSE' }).click();
     const back = page.getByRole('button', { name: 'Back to the portfolio' });
     await expect(back).toBeVisible(); await back.click();
     await expect(page.locator('.wow')).toBeVisible();
@@ -103,3 +103,59 @@ test.describe('Portfolio', () => {
 
 for (const id of ['the-house', 'career-path-prediction', 'pixelpeek', 'huffman-compression', 'airline-management', 'vibe-commerce', 'pdf-ai-scoper'])
   test(`case study ${id} renders`, async ({ request }) => { expect((await request.get(`/projects/${id}`)).status()).toBe(200); });
+
+test.describe('Regressions', () => {
+  test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
+
+  test('a project opened over the page scrolls with the mouse wheel, and the page behind stays put', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'wheel is a desktop input');
+    await openFile(page, 'career');
+    const y0 = await page.evaluate(() => scrollY);
+    await page.mouse.move(640, 450);
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(100); }
+    await expect.poll(() => page.locator('.dos-scroll').evaluate((e) => e.scrollTop)).toBeGreaterThan(300);
+    expect(await page.evaluate(() => scrollY)).toBe(y0);
+    await page.keyboard.press('Escape');
+    await page.mouse.wheel(0, 600);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 100);
+  });
+
+  test('Escape closes search even when focus is in the list', async ({ page }) => {
+    await page.keyboard.press('Control+k'); await expect(page.locator('.sg-pal')).toBeVisible();
+    await page.locator('.sg-pal li').first().hover(); await page.locator('.sg-pal ul').focus().catch(() => {});
+    await page.locator('body').press('Escape');
+    await expect(page.locator('.sg-pal')).toHaveCount(0);
+  });
+
+  test('index underlines stay hidden until a row is hovered', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'hover');
+    await page.locator('#work').scrollIntoViewIfNeeded();
+    const shown = await page.locator('.ix-u path').evaluateAll((ps) => ps.filter((p) => getComputedStyle(p).opacity !== '0').length);
+    expect(shown).toBe(0);
+  });
+
+  test('phones get a contents menu that jumps to a section', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone only');
+    await expect(page.locator('.top nav')).toBeHidden();
+    await page.locator('.menu-btn').click();
+    await page.locator('.menu-sheet a', { hasText: 'Skills' }).click();
+    await expect(page.locator('.menu-sheet')).toHaveCount(0);
+    await expect.poll(() => page.locator('#skills').evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(200);
+  });
+
+  test('the server-rendered outline is gone once the page is running (one h1)', async ({ page }) => {
+    await expect(page.locator('h1')).toHaveCount(1);
+  });
+});
+
+test.describe('Standalone pages', () => {
+  test('project pages and the 404 are notebook pages in the saved theme', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('agentsh-theme', 'night'));
+    await page.goto('/projects/pixelpeek');
+    await expect(page.locator('.wow.cs')).toHaveAttribute('data-theme', 'night');
+    const r = await page.goto('/no-such-page'); expect(r?.status()).toBe(404);
+    await expect(page.locator('.wow.nf')).toHaveAttribute('data-theme', 'night');
+    await page.getByRole('link', { name: '← Back to the portfolio' }).click();
+    await expect(page.locator('.wow.is-live')).toBeAttached();
+  });
+});

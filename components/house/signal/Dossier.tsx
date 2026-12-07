@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Dossier } from './data';
 import { Glitch, Scramble } from './Glitch';
 import { Lab } from './Lab';
+import { getLenis } from '@/lib/scroll';
 
 function Diagram({ nodes, note }: { nodes: string[]; note?: string }) {
   return (
@@ -49,16 +50,16 @@ export function DossierView({ d, onClose, onStep }: { d: Dossier | null; onClose
     if (!d) return; from.current = from.current ?? document.activeElement;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') onStep(1); if (e.key === 'ArrowLeft') onStep(-1);
       if (e.key === 'Tab' && box.current?.closest('.sg-dos')) { const f = Array.from(box.current.closest('.sg-dos')!.querySelectorAll<HTMLElement>('button,a[href]')); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
-    addEventListener('keydown', k); document.documentElement.style.overflow = 'hidden'; box.current?.scrollTo(0, 0); setTimeout(() => closeBtn.current?.focus(), 80);
-    return () => { removeEventListener('keydown', k); document.documentElement.style.overflow = ''; };
+    addEventListener('keydown', k); document.documentElement.style.overflow = 'hidden'; getLenis()?.stop(); box.current?.scrollTo(0, 0); setTimeout(() => closeBtn.current?.focus(), 80);
+    return () => { removeEventListener('keydown', k); document.documentElement.style.overflow = ''; getLenis()?.start(); };
   }, [d, onClose, onStep]);
   useEffect(() => { if (!d && from.current) { (from.current as HTMLElement).focus?.(); from.current = null; } }, [d]);
   return (
     <AnimatePresence mode="wait">{d && (
       <motion.div key={d.id} className="sg-dos" role="dialog" aria-modal="true" aria-label={d.title} style={{ transformPerspective: 1800, transformOrigin: '0% 50%' }} /* turns in like a notebook page, hinged on the left */
-        initial={calm ? { opacity: 0 } : { rotateY: -82, opacity: 0.6 }} animate={{ rotateY: 0, opacity: 1 }} exit={calm ? { opacity: 0 } : { rotateY: -82, opacity: 0 }} transition={{ duration: calm ? 0.2 : 0.75, ease: [0.22, 1, 0.36, 1] }}>
+        initial={calm ? { opacity: 0 } : { rotateY: -82, opacity: 0.6 }} animate={{ rotateY: 0, opacity: 1 }} exit={calm ? { opacity: 0, pointerEvents: 'none', transition: { duration: 0.15 } } : { rotateY: -82, opacity: 0, pointerEvents: 'none', transition: { duration: 0.4, ease: [0.5, 0, 0.75, 0] } }} transition={{ duration: calm ? 0.2 : 0.75, ease: [0.22, 1, 0.36, 1] }}>
         <div className="dos-bar"><span className="mono"><Scramble text={`${d.code} / FILE`} /></span><div><button onClick={() => onStep(-1)} aria-label="Previous file">←</button><button onClick={() => onStep(1)} aria-label="Next file">→</button><button ref={closeBtn} onClick={onClose} className="x">Close <kbd>esc</kbd></button></div></div>
-        <div className="dos-scroll" ref={box}><DossierBody d={d} /></div>
+        <div className="dos-scroll" ref={box} data-lenis-prevent tabIndex={-1}><DossierBody d={d} /></div>
       </motion.div>)}
     </AnimatePresence>
   );

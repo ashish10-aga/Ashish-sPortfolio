@@ -5,8 +5,9 @@ import '@fontsource-variable/instrument-sans';
 import '@fontsource/caveat/500.css';
 import '@fontsource/caveat/700.css';
 import '@/app/wow.css';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import { setLenis } from '@/lib/scroll';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useHouse } from '@/lib/store';
@@ -28,11 +29,34 @@ type Theme = 'paper' | 'night';
 let introPlayed = false;
 /** Pens a visitor can pick. Each theme has its own inks so every pen reads well on that paper. */
 const PENS: Record<Theme, { name: string; c: string }[]> = {
-  paper: [{ name: 'red ink', c: '#D23F27' }, { name: 'blue ink', c: '#2550C8' }, { name: 'green ink', c: '#1F7A4F' }, { name: 'graphite', c: '#55524C' }],
+  paper: [{ name: 'red ink', c: '#B8321D' }, { name: 'blue ink', c: '#2550C8' }, { name: 'green ink', c: '#1A6B45' }, { name: 'graphite', c: '#55524C' }],
   night: [{ name: 'yellow pencil', c: '#F2C94C' }, { name: 'pink gel', c: '#FF7AA8' }, { name: 'cyan gel', c: '#5ED4F0' }, { name: 'chalk', c: '#E8E2D2' }],
 };
 
 /** The portfolio as a hand-drawn notebook: a page you can play with, project spreads that draw themselves, an index, a toolbox and a hello. */
+/** Phones and small tablets: the section links fold into a "contents" card. */
+function MenuSheet({ onSearch, onPlay }: { onSearch: () => void; onPlay: () => void }) {
+  const [open, setOpen] = useState(false), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    const out = (e: PointerEvent) => { if (!panel.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false); };
+    addEventListener('keydown', k); addEventListener('pointerdown', out); panel.current?.querySelector('a')?.focus();
+    return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out); };
+  }, [open]);
+  const links: [string, string][] = [['#river', 'Work'], ['#work', 'Index'], ['#skills', 'Skills'], ['#contact', 'Contact']];
+  return (
+    <div className="menu">
+      <button ref={btn} className="menu-btn" aria-expanded={open} aria-controls="menu-sheet" onClick={() => setOpen((v) => !v)}>{open ? 'close' : 'contents'}</button>
+      {open && <div id="menu-sheet" ref={panel} className="menu-sheet">
+        <ol>{links.map(([h, t], i) => <li key={h}><a href={h} onClick={() => setOpen(false)}><span className="mono">0{i + 1}</span>{t}</a></li>)}</ol>
+        <button className="menu-search" onClick={() => { setOpen(false); onSearch(); }}>Search projects</button>
+        <button className="menu-search pri" onClick={() => { setOpen(false); onPlay(); }}>Enter THE HOUSE ↗</button>
+      </div>}
+    </div>
+  );
+}
+
 export default function Wow() {
   const set = useHouse((s) => s.set);
   const [intro, setIntro] = useState<'play' | 'done'>('play'), [run, setRun] = useState(0), [live, setLive] = useState(false);
@@ -49,10 +73,12 @@ export default function Wow() {
     const kd = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal((v) => !v); } };
     addEventListener('keydown', kd);
     if (reduced) return () => removeEventListener('keydown', kd);
-    const lenis = new Lenis({ lerp: 0.1, anchors: true });
+    // Overlays and boxes that scroll on their own keep their native scrolling.
+    const lenis = new Lenis({ lerp: 0.1, anchors: true, allowNestedScroll: true, prevent: (n) => !!n.closest?.('.sg-dos, .sg-pal, .lab-tree, .lab-result, textarea, pre') });
+    setLenis(lenis);
     lenis.on('scroll', ScrollTrigger.update);
     const raf = (t: number) => lenis.raf(t * 1000); gsap.ticker.add(raf); gsap.ticker.lagSmoothing(0);
-    return () => { removeEventListener('keydown', kd); gsap.ticker.remove(raf); lenis.destroy(); };
+    return () => { removeEventListener('keydown', kd); gsap.ticker.remove(raf); setLenis(null); lenis.destroy(); };
   }, []);
 
   const handoff = useCallback(() => setLive(true), []), introDone = useCallback(() => { introPlayed = true; setIntro('done'); }, []);
@@ -80,7 +106,7 @@ export default function Wow() {
       <header className="top">
         <a href="#top" className="brand" data-cursor="home" aria-label={`${STAGE.name}, home`}><span className="brand-word" data-brand-word style={{ visibility: intro === 'done' ? 'visible' : 'hidden' }}>A<b>GENT</b>SH</span></a>
         <nav aria-label="Primary"><a href="#river">Work</a><a href="#work">Index</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
-        <div className="top-r"><div className="pens" role="radiogroup" aria-label="Pen colour">{PENS[theme].map((p, i) => <button key={p.name} role="radio" aria-checked={pen === i} aria-label={p.name} title={p.name} data-cursor={p.name} onClick={() => pick(i)} style={{ background: p.c }} />)}</div><button className="theme" onClick={flip} aria-label={`Switch to ${theme === 'paper' ? 'night' : 'paper'} theme`} data-cursor={theme === 'paper' ? 'lights off' : 'lights on'}><span className={theme === 'paper' ? 'on' : ''}>paper</span>/<span className={theme === 'night' ? 'on' : ''}>night</span></button><button className="k" onClick={() => setPal(true)} aria-label="Search (Command K)"><kbd>⌘K</kbd></button><button className="btn sm pri" onClick={play} data-cursor="play">THE HOUSE ↗</button></div>
+        <div className="top-r"><div className="pens" role="radiogroup" aria-label="Pen colour">{PENS[theme].map((p, i) => <button key={p.name} role="radio" aria-checked={pen === i} aria-label={p.name} title={p.name} data-cursor={p.name} onClick={() => pick(i)} style={{ background: p.c }} />)}</div><button className="theme" onClick={flip} aria-label={`Switch to ${theme === 'paper' ? 'night' : 'paper'} theme`} data-cursor={theme === 'paper' ? 'lights off' : 'lights on'}><span className={theme === 'paper' ? 'on' : ''}>paper</span>/<span className={theme === 'night' ? 'on' : ''}>night</span></button><button className="k" onClick={() => setPal(true)} aria-label="Search (Command K)"><kbd>⌘K</kbd></button><button className="btn sm pri" onClick={play} data-cursor="play">THE HOUSE ↗</button><MenuSheet onSearch={() => setPal(true)} onPlay={play} /></div>
       </header>
       <main>
         <Hero onOpen={setOpen} onPlay={play} />

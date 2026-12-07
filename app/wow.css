@@ -1,7 +1,7 @@
 /* ── AGENTSH · the notebook ─────────────────────────────────────────
    One idea everywhere: paper and ink. Every line is hand-drawn, the pen is the accent,
    and the theme only swaps the paper (cream ↔ blue-black) and the pen (red ink ↔ yellow pencil). */
-.wow[data-theme="paper"]{--water:#7FA6CF;--paper:#F3EEE3;--paper-2:#EBE4D5;--ink:#1C1A17;--ink-2:#5E574C;--rule:rgba(28,26,23,.10);--pen:#D23F27;--tape:rgba(214,200,160,.7);--shadow:rgba(60,45,20,.22)}
+.wow[data-theme="paper"]{--water:#7FA6CF;--paper:#F3EEE3;--paper-2:#EBE4D5;--ink:#1C1A17;--ink-2:#5E574C;--rule:rgba(28,26,23,.10);--pen:#B8321D;--tape:rgba(214,200,160,.7);--shadow:rgba(60,45,20,.22)}
 .wow[data-theme="night"]{--water:#3D6A96;--paper:#12141A;--paper-2:#191C24;--ink:#ECE6D8;--ink-2:#A19C90;--rule:rgba(236,230,216,.09);--pen:#F2C94C;--tape:rgba(242,201,76,.25);--shadow:rgba(0,0,0,.55)}
 /* hand the dossier, palette and intro the same palette */
 .wow[data-theme]{--bg:var(--paper);--fg:var(--ink);--dim:var(--ink-2);--line:var(--rule);--line2:var(--rule);--sig:var(--pen);--blue:var(--pen);--violet:var(--pen)}
@@ -36,7 +36,7 @@
 
 /* header */
 .wow .top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);background:linear-gradient(var(--paper) 40%,transparent)}
-.wow .brand{text-decoration:none}
+.wow .brand{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 .wow .brand .brand-word{color:var(--ink);font:500 22px "Fraunces Variable",serif;letter-spacing:-.02em}
 .wow .brand .brand-word b{color:var(--pen);font-style:italic;font-weight:500}
 .wow .top nav{display:flex;gap:28px}
@@ -84,10 +84,10 @@
 .wow .s-win{position:relative;margin-top:6px;height:96px;overflow:hidden;background:#FFFDF7;border:1.5px dashed #C9BFAE}
 .wow .s-under{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6px}
 .wow .s-under .mono{font-size:9px;color:#7A7368}.wow .s-under b{font:600 15px "Instrument Sans Variable",sans-serif;word-break:break-all}
-.wow .s-copy{min-height:30px;padding:0 12px;border:0;background:#221E1A;color:#FBF8F1;font:600 12px "Instrument Sans Variable",sans-serif;cursor:pointer}
+.wow .s-copy{min-height:36px;padding:0 12px;border:0;background:#221E1A;color:#FBF8F1;font:600 12px "Instrument Sans Variable",sans-serif;cursor:pointer}
 .wow .s-win canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .5s}
 .wow .s-win canvas.gone{opacity:0;pointer-events:none}
-.wow .s-reveal{margin-top:6px;border:0;background:none;padding:6px 0;color:#7A7368;text-decoration:underline;cursor:pointer;font-size:12px}
+.wow .s-reveal{margin-top:2px;border:0;background:none;padding:12px 0;min-height:44px;color:#7A7368;text-decoration:underline;cursor:pointer;font-size:12px}
 @media (max-width:640px){.wow .hero-grid{grid-template-columns:1fr}.wow .hero-desk{height:520px}.wow .scratch{position:relative;left:auto;bottom:auto;margin:30px auto 0;transform:none;width:min(100%,320px)}.wow .hero-margin{display:none}.wow .hn{display:none}}
 
 /* the river */
@@ -156,8 +156,8 @@
 .wow .ix-t{position:relative;justify-self:start;font:400 clamp(30px,4.4vw,68px)/1.05 "Fraunces Variable",serif;letter-spacing:-.03em;font-variation-settings:"SOFT" 100,"WONK" 1;transition:font-variation-settings .4s}
 .wow .ix-row button:hover .ix-t,.wow .ix-row button:focus-visible .ix-t{font-variation-settings:"SOFT" 100,"WONK" 1,"wght" 560;font-style:italic}
 .wow .ix-u{position:absolute;left:-2%;bottom:-8px;width:104%;height:14px;overflow:visible}
-.wow .ix-u path{fill:none;stroke:var(--pen);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s cubic-bezier(.45,.05,.3,1)}
-.wow .ix-row button:hover .ix-u path,.wow .ix-row button:focus-visible .ix-u path{stroke-dashoffset:0}
+.wow .ix-u path{fill:none;stroke:var(--pen);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .5s cubic-bezier(.45,.05,.3,1),opacity 0s .5s}
+.wow .ix-row button:hover .ix-u path,.wow .ix-row button:focus-visible .ix-u path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .5s cubic-bezier(.45,.05,.3,1),opacity 0s}
 .wow .ix-tag{color:var(--ink-2);font-size:15px;text-align:right}
 .wow .ix-a{font:500 30px Caveat,cursive;color:var(--ink-2)}
 .wow .ix-row button:hover .ix-a{color:var(--pen)}
@@ -206,7 +206,7 @@
 /* pen selection */
 .pen-sel{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:150;overflow:visible;transition:opacity .25s}
 .pen-sel.out{opacity:0}
-.pen-sel path{fill:none;stroke:var(--pen,#D23F27);stroke-linecap:round;stroke-linejoin:round}
+.pen-sel path{fill:none;stroke:var(--pen,#B8321D);stroke-linecap:round;stroke-linejoin:round}
 .pen-sel .draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:pen-draw .5s cubic-bezier(.5,.1,.35,1) both}
 @keyframes pen-draw{to{stroke-dashoffset:0}}
 .wow[data-theme="night"] ~ .pen-sel path,.wow[data-theme="night"] .pen-sel path{filter:url(#pen-grain)}
@@ -296,6 +296,7 @@ html.wow-cursor .wow,html.wow-cursor .wow *{cursor:none!important}
   .wow .sticky{width:140px;left:auto!important;right:2%}
 }
 .nib[hidden]{display:none}
+@media (pointer:coarse){.wow .thing{touch-action:pan-y!important}}
 /* hero doodles */
 .wow .doodles{position:absolute;inset:0;pointer-events:none;z-index:1}
 .wow .doodle{position:absolute;overflow:visible}
@@ -330,3 +331,37 @@ html.wow-cursor .wow,html.wow-cursor .wow *{cursor:none!important}
   .wow .hn,.wow .hero-margin{display:none}
   .wow .scratch{position:relative;right:auto;bottom:auto;margin:20px auto 0;transform:none;width:min(100%,320px)}
 }
+
+/* phone menu: a small "contents" card */
+.wow .menu{display:none;position:relative}
+@media (max-width:900px){.wow .menu{display:block}}
+.wow .menu-btn{min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink);font:600 22px Caveat,cursive;text-decoration:underline wavy var(--pen);text-underline-offset:5px;cursor:pointer}
+.wow .menu-sheet{position:absolute;right:-8px;top:calc(100% + 6px);width:min(240px,80vw);padding:14px 16px 12px;background:var(--paper-2);box-shadow:0 18px 40px -16px var(--shadow),inset 0 0 0 1px var(--rule);transform:rotate(-1deg)}
+.wow .menu-sheet ol{list-style:none;margin:0;padding:0}
+.wow .menu-sheet a{display:flex;align-items:baseline;gap:12px;min-height:44px;align-items:center;color:var(--ink);text-decoration:none;font:500 26px "Fraunces Variable",serif;border-bottom:1px solid var(--rule)}
+.wow .menu-sheet a .mono{font-size:11px;color:var(--ink-2)}
+.wow .menu-search{margin-top:8px;min-height:44px;width:100%;border:1px dashed var(--ink-2);background:none;color:var(--ink);font:600 15px "Instrument Sans Variable",sans-serif;cursor:pointer}
+.wow .menu-search.pri{border:0;background:var(--pen);color:var(--paper)}
+@media (max-width:560px){.wow .top-r>.btn.sm{display:none}}
+/* phones: a solid header so text never runs under the brand; tidy hint, contact and footer */
+@media (max-width:900px){.wow .top{background:var(--paper);box-shadow:0 1px 0 var(--rule)}}
+@media (max-width:600px){
+  .wow .books-hint{font-size:19px;padding:0 16px}
+  .wow .contact h2{line-height:1.14}
+  .wow .foot{justify-content:center;gap:4px 20px}
+}
+/* standalone project pages and the 404: the same notebook */
+.wow.cs{position:relative;padding-bottom:80px;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px)}
+.wow.cs::before{content:"";position:fixed;top:0;bottom:0;left:clamp(10px,3vw,48px);width:2px;background:color-mix(in srgb,var(--pen) 45%,transparent);pointer-events:none}
+.wow .cs-top{border-bottom:1px dashed var(--rule);background:var(--paper)}
+.wow .cs-top a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:0;border:1.5px solid var(--ink);color:var(--ink);font:600 15px "Instrument Sans Variable",sans-serif;transform:rotate(-.6deg)}
+.wow .cs-top a:last-child{border-color:var(--pen);color:var(--pen);transform:rotate(.6deg)}
+.wow .cs-top a:hover{border-color:var(--pen);color:var(--pen)}
+.wow .cs-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--pen);font:600 24px Caveat,cursive}
+.wow.nf{background-color:var(--paper);color:var(--ink)}
+.wow.nf h1{margin:14px 0 6px;font:400 clamp(44px,8vw,96px)/1 "Fraunces Variable",serif;letter-spacing:-.03em}
+.wow.nf .hand{margin:0 0 30px}
+.wow.nf .nf-home{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1.5px solid var(--pen);border-radius:0;background:none;color:var(--pen);font:600 16px "Instrument Sans Variable",sans-serif;transform:rotate(-1deg)}
+.wow.nf .nf-home:hover{background:var(--pen);color:var(--paper)}
+@media (max-width:760px){.wow.cs::before,.wow .sg-dos::before{display:none}}
+.wow .lab-sec h3 em{font:400 15px/1.4 "Instrument Sans Variable",sans-serif;font-style:normal;color:var(--ink-2);letter-spacing:0}

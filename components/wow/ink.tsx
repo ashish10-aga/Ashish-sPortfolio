@@ -44,7 +44,7 @@ export function Ink({ d, on, delay = 0, speed = 0.5, className = 'ink', width }:
 }
 
 /** A word marked in pen (underline, circle, highlight, box…) when it scrolls into view. */
-export function Mark({ children, type = 'underline', color = 'var(--pen)', delay = 0, padding = 4, multiline = true, strokeWidth = 2 }: { children: ReactNode; type?: RoughAnnotationType; color?: string; delay?: number; padding?: number; multiline?: boolean; strokeWidth?: number }) {
+export function Mark({ children, type = 'underline', color = 'var(--pen)', delay = 0, padding = 4, multiline = true, strokeWidth = 2 }: { children: ReactNode; type?: RoughAnnotationType; color?: string; delay?: number; padding?: number | [number, number]; multiline?: boolean; strokeWidth?: number }) {
   const el = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const e = el.current; if (!e) return;

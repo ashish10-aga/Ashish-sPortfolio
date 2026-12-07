@@ -95,8 +95,8 @@ export default function House({ children }: { children?: ReactNode }) {
       </>)}
       {view === 'play' && <button className="back-home" onClick={leave} data-cursor="BACK">← Back to the portfolio</button>}
       {view === 'play' && mounted && tier === 'none' && <p className="back-note">THE HOUSE needs WebGL, which this browser has turned off.</p>}
-      <div className="sr-only">{children}</div>
-      <noscript><p style={{ position: 'fixed', top: 0, color: '#fff' }}>This portfolio is a 3D casino. Enable JavaScript, or use the links below.</p></noscript>
+      {!mounted && <div className="sr-only">{children}</div>}
+      <noscript><p style={{ position: 'fixed', top: 0, color: '#fff' }}>This portfolio needs JavaScript for its drawings and 3D. The project write-ups are linked below.</p></noscript>
     </div>
   );
 }

@@ -88,7 +88,7 @@ function Scratch() {
     c.addEventListener('pointerdown', dn); c.addEventListener('pointermove', scratch); c.addEventListener('pointerup', up);
     return () => { c.removeEventListener('pointerdown', dn); c.removeEventListener('pointermove', scratch); c.removeEventListener('pointerup', up); };
   }, []);
-  const copy = () => { navigator.clipboard?.writeText(STAGE.email as string); setCopied(true); setTimeout(() => setCopied(false), 1600); };
+  const copy = () => { const done = (ok: boolean) => { setCopied(ok); setTimeout(() => setCopied(false), 1600); }; navigator.clipboard?.writeText(STAGE.email as string).then(() => done(true), () => done(false)) ?? done(false); };
   return (
     <div className="scratch no-pen" data-cursor="scratch">
       <span className="hand s-k">lucky card — everyone wins</span>

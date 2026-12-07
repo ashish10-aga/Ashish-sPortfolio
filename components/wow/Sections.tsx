@@ -66,7 +66,7 @@ function Signature() {
 
 /** Contact: your cursor draws in pen across the page, and the ink fades away. */
 export function Contact() {
-  const cv = useRef<HTMLCanvasElement>(null), [copied, setCopied] = useState(false);
+  const cv = useRef<HTMLCanvasElement>(null), [copied, setCopiedState] = useState<'' | 'yes' | 'no'>('');
   useEffect(() => {
     const c = cv.current; if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const g = c.getContext('2d')!, dpr = Math.min(2, devicePixelRatio);
@@ -88,21 +88,23 @@ export function Contact() {
     const sec = c.parentElement!; sec.addEventListener('pointermove', mv); addEventListener('resize', size); raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); sec.removeEventListener('pointermove', mv); removeEventListener('resize', size); };
   }, []);
-  const copy = () => { navigator.clipboard?.writeText(STAGE.email as string); setCopied(true); setTimeout(() => setCopied(false), 1600); };
+  const copy = () => { const done = (ok: boolean) => { setCopiedState(ok ? 'yes' : 'no'); setTimeout(() => setCopiedState(''), 1800); };
+    navigator.clipboard?.writeText(STAGE.email as string).then(() => done(true), () => done(false)) ?? done(false); };
   return (
     <section id="contact" className="contact">
       <canvas ref={cv} className="ct-canvas" aria-hidden="true" />
       <div className="ct-in">
         <span className="mono">04 · SAY HELLO</span>
-        <h2>Let&apos;s build something that <Mark type="circle" padding={10} strokeWidth={3}><em>works.</em></Mark></h2>
+        <h2>Let&apos;s build something that <Mark type="circle" padding={[4, 10]} strokeWidth={3}><em>works.</em></Mark></h2>
         <Signature />
         <span className="hand">(you can doodle here, by the way)</span>
         <div className="ctas">
-          <button className="btn pri" onClick={copy} data-cursor="COPY">{copied ? 'Email copied' : `Copy ${STAGE.email}`}</button>
+          <a className="btn pri" href={`mailto:${STAGE.email}`} data-cursor="WRITE">Email {STAGE.email}</a>
+          <button className="btn" onClick={copy} data-cursor="COPY">{copied === 'yes' ? 'Copied ✓' : copied === 'no' ? 'Copy blocked: select it' : 'Copy address'}</button>
           <a className="btn" href={STAGE.github} target="_blank" rel="noreferrer" data-cursor="OPEN">GitHub ↗</a>
           {STAGE.resume && <a className="btn" href={STAGE.resume} target="_blank" rel="noreferrer">Résumé ↗</a>}
         </div>
-        <p className="sr-live" aria-live="polite">{copied ? 'Email copied' : ''}</p>
+        <p className="sr-live" aria-live="polite">{copied === 'yes' ? 'Email address copied' : copied === 'no' ? 'Copying is blocked in this browser' : ''}</p>
       </div>
     </section>
   );

@@ -500,7 +500,7 @@ export function Books({ theme }: { theme: string }) {
   useEffect(() => {
     if (!gpu) return;
     let live = true;
-    const pen = getComputedStyle(host.current!).getPropertyValue('--pen').trim() || '#D23F27', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pen = getComputedStyle(host.current!).getPropertyValue('--pen').trim() || '#B8321D', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     (document.fonts?.ready ?? Promise.resolve()).then(() => { if (live) setBooks(SKILLS.map((_, gi) => ({ ...buildBook(gi, pen), still }))); });
     return () => { live = false; };
   }, [gpu, theme]);
