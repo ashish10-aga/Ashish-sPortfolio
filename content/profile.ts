@@ -27,7 +27,7 @@ export type SkillGroup = {
 export const profile = {
   name: "Ashish Agarwal",
   role: "Software Engineer",
-  email: "ashish10aga@gmail.com",
+  email: "agarwal10.ashish@gmail.com",
   github: "https://github.com/ashish10-aga",
   // TODO(ashish): add a verified resume path before exposing a "Cash out" link.
   resume: null as string | null,

@@ -9,7 +9,7 @@ export const STAGE = {
   role: 'Software Engineer',
   tagline: 'An engineering portfolio built with intention, technical curiosity, and a taste for difficult problems.', // SYNC hero copy
   github: 'https://github.com/ashish10-aga',
-  email: 'ashish10aga@gmail.com' as string | null,      // SYNC profile.email  (Cashier hides the button when null)
+  email: 'agarwal10.ashish@gmail.com' as string | null,      // SYNC profile.email  (Cashier hides the button when null)
   resume: null as string | null,     // SYNC profile.resume (null = no 'Cash out' button)
   projects: [
     { id: 'career-path-prediction', title: 'Career Path Prediction', tag: 'AI / ML research', suit: '♠',
