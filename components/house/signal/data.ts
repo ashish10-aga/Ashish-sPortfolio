@@ -17,8 +17,8 @@ export interface Dossier {
  *  Leave a field out when profile.ts has nothing for it. The UI hides empty sections. */
 export const EXTRA: Record<string, Partial<Dossier>> = {
   portfolio: {
-    stack: ['Next.js', 'React Three Fiber', 'GSAP ScrollTrigger', 'Motion', 'Lenis', 'Canvas 2D'], repo: 'https://github.com/ashish10-aga/Ashish-sPortfolio',
-    built: ['A hero of physical objects you can drag and throw: a record, polaroids, a keychain and a scratch card that hides my email.', 'A 3D studio the camera flies into as you scroll, where each object on the desk opens a project.', 'A project index whose previews follow the cursor with a refraction distortion, and skill cubes you can grab and spin.', 'Every effect respects reduced motion, works with a keyboard and keeps a plain path for recruiters.'],
+    stack: ['Next.js', 'roughjs', 'GSAP ScrollTrigger', 'Motion', 'Lenis', 'Canvas 2D'], repo: 'https://github.com/ashish10-aga/Ashish-sPortfolio',
+    built: ['A notebook design where every line is drawn by hand (roughjs), including text selection, which is underlined in pen as you drag.', 'Taped polaroids and notes you can pick up and throw, and a scratch card that hides my email.', 'A horizontal notebook of project spreads whose architecture sketches draw themselves as you scroll.', 'Paper and night themes, reduced-motion and keyboard support, and a plain index for recruiters.'],
   },
   'career-path-prediction': {
     demo: 'career', repo: 'https://github.com/ashish10-aga/tailored-career-prediction', stack: ['Python', 'scikit-learn', 'pandas', 'KMeans', 'Random Forest', 'SVM', 'KNN'],
@@ -49,8 +49,8 @@ export const EXTRA: Record<string, Partial<Dossier>> = {
 };
 
 export const FLAGSHIP: Dossier = {
-  id: 'the-house', code: 'D-00', flagship: true, demo: 'casino', repo: 'https://github.com/ashish10-aga/Ashish-sPortfolio', title: 'Inside The House', tag: 'Real-time 3D · game engines · design system',
-  summary: 'This site. A walkable 3D casino whose machines are real game engines, with a separate futuristic portfolio on top. Built to show the whole stack in action instead of listing it.',
+  id: 'the-house', code: 'D-00', flagship: true, demo: 'casino', repo: 'https://github.com/ashish10-aga/Ashish-sPortfolio', title: 'THE HOUSE', tag: '3D casino · game engines',
+  summary: 'A walkable 3D casino whose machines are real game engines. Walk the floor, sit at a table, and every spin and card comes from tested TypeScript rules and secure randomness.',
   stack: ['TypeScript', 'React', 'Next.js', 'React Three Fiber', 'Three.js', 'GSAP', 'Motion', 'WebGL (GLSL)', 'Web Audio'],
   role: 'Design, engineering and content, end to end.',
   problem: 'A portfolio that only lists skills proves nothing. I wanted visitors to see real engineering running in front of them.',
@@ -84,7 +84,7 @@ const stripUndef = <T extends object>(o: T): Partial<T> => Object.fromEntries(Ob
 const MORE = [
   { id: 'vibe-commerce', title: 'Vibe Commerce', tag: 'Full-stack e-commerce', line: 'A full-stack shopping app: React front end, Express API and SQLite storage.' },
   { id: 'pdf-ai-scoper', title: 'PDF AI Scoper', tag: 'LLM · document tools', line: 'Read a PDF, have it narrated in your language, and ask it questions.' },
-  { id: 'portfolio', title: 'This portfolio', tag: 'Interaction design · WebGL', line: 'The page you are on: a desk of objects you can throw around, a 3D studio you scroll into, and labs that run real code.' },
+  { id: 'portfolio', title: 'This portfolio', tag: 'Interaction design · WebGL', line: 'The page you are on: a hand-drawn notebook with objects you can throw, sketches that draw themselves and labs that run real code.' },
 ];
 export const DOSSIERS: Dossier[] = [
   FLAGSHIP,

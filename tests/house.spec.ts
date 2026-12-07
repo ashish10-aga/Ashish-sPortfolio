@@ -33,9 +33,9 @@ test.describe('AGENTSH intro', () => {
 test.describe('Portfolio', () => {
   // Wait for hydration (.is-live is client-only): keyboard shortcuts cannot work before the page's JavaScript runs.
   test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
-  test('shows 8 projects in the index, on the desk list and 4 skill cubes', async ({ page }) => {
+  test('shows 8 projects in the index, 8 notebook spreads and 4 skill cubes', async ({ page }) => {
     await expect(page.locator('.ix-row')).toHaveCount(8);
-    await expect(page.locator('.st-list button')).toHaveCount(8);
+    await expect(page.locator('.spread')).toHaveCount(8);
     await expect(page.locator('.cube')).toHaveCount(4);
   });
   test('a polaroid can be thrown around, and a tap opens its project', async ({ page }) => {
@@ -52,9 +52,18 @@ test.describe('Portfolio', () => {
     await page.getByRole('button', { name: 'Reveal without scratching' }).click();
     await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible();
   });
-  test('the desk list and the index open projects', async ({ page }) => {
-    await page.locator('.st-list button', { hasText: 'Vibe Commerce' }).click(); await expect(page.locator('.sg-dos h2')).toContainText('Vibe');
-    await page.keyboard.press('Escape'); await page.locator('.ix-row button', { hasText: 'PixelPeek' }).click(); await expect(page.locator('.sg-dos h2')).toContainText('PixelPeek');
+  test('the index opens projects', async ({ page }) => {
+    await page.locator('.ix-row button', { hasText: 'PixelPeek' }).click(); await expect(page.locator('.sg-dos h2')).toContainText('PixelPeek');
+  });
+  test('selecting text draws a pen underline instead of a highlight box', async ({ page }) => {
+    await page.locator('.lede').click({ clickCount: 3 });
+    await expect(page.locator('.pen-sel path').first()).toBeAttached();
+    await page.mouse.click(5, 300); await expect(page.locator('.pen-sel')).toHaveCount(0, { timeout: 3000 });
+  });
+  test('theme switches between paper and night', async ({ page }) => {
+    const root = page.locator('.wow'); const before = await root.getAttribute('data-theme');
+    await page.getByRole('button', { name: /Switch to (night|paper) theme/ }).click();
+    await expect(root).not.toHaveAttribute('data-theme', before ?? '');
   });
   test('the palette opens the right file every time', async ({ page }) => {
     for (const [q, title] of [['huffman', 'Huffman'], ['airline', 'Airline'], ['pixelpeek', 'PixelPeek'], ['career', 'Career']]) {
@@ -65,7 +74,7 @@ test.describe('Portfolio', () => {
   test('Huffman lab decodes losslessly', async ({ page }) => { await openFile(page, 'huffman'); await expect(page.locator('.sg-dos .lab-stats')).toContainText('PASS'); });
   test('SQL lab returns rows', async ({ page }) => { await openFile(page, 'airline'); await expect(page.locator('.sg-dos .lab-result tbody tr').first()).toBeVisible({ timeout: 30000 }); });
   test('the casino launches from the flagship file', async ({ page }) => {
-    await openFile(page, 'inside the house'); await page.getByRole('button', { name: 'Launch THE HOUSE' }).click();
+    await openFile(page, 'the house'); await page.getByRole('button', { name: 'Launch THE HOUSE' }).click();
     await expect(page.getByRole('button', { name: 'Enter silently' })).toBeVisible({ timeout: 60000 });
   });
   test('no horizontal overflow on phone', async ({ page }) => {

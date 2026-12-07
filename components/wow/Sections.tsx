@@ -5,12 +5,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DOSSIERS, SKILLS } from '@/components/house/signal/data';
 import { STAGE } from '@/content/stage';
 import { Poster } from './Art';
+import { inkLine, Mark } from './ink';
+
+const UNDER = inkLine(0, 8, 1000, 6, 5, { roughness: 1.6, bowing: 2, strokeWidth: 2.5 });
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Big project rows. A preview follows the cursor and ripples (SVG displacement) each time it changes. */
+/** Big project rows. Hover draws a pen underline; a taped polaroid of the project follows the cursor. */
 export function Index({ onOpen }: { onOpen: (id: string) => void }) {
-  const card = useRef<HTMLDivElement>(null), disp = useRef<SVGFEDisplacementMapElement>(null), list = useRef<HTMLOListElement>(null);
+  const card = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null);
   const [hot, setHot] = useState<string | null>(null);
   useEffect(() => {
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches; if (!fine) return;
@@ -18,10 +21,6 @@ export function Index({ onOpen }: { onOpen: (id: string) => void }) {
     const m = (e: PointerEvent) => { xTo(e.clientX + 24); yTo(e.clientY - 120); };
     addEventListener('pointermove', m, { passive: true }); return () => removeEventListener('pointermove', m);
   }, []);
-  useEffect(() => {
-    if (!hot || !disp.current) return;
-    const o = { s: 70 }; gsap.to(o, { s: 0, duration: 0.8, ease: 'expo.out', onUpdate: () => disp.current?.setAttribute('scale', String(o.s)) });
-  }, [hot]);
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
@@ -31,23 +30,20 @@ export function Index({ onOpen }: { onOpen: (id: string) => void }) {
   }, []);
   return (
     <section id="work" className="ix">
-      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
-        <filter id="refract"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="3" /><feDisplacementMap ref={disp} in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" /></filter>
-      </svg>
-      <header className="sec-h"><span className="mono">02 · THE INDEX</span><h2>Everything I&apos;ve built, <em>in one list.</em></h2></header>
+      <header className="sec-h"><span className="mono">02 · THE INDEX</span><h2>The short version, <em>for busy people.</em></h2></header>
       <ol className="ix-list" ref={list} onPointerLeave={() => setHot(null)}>
         {DOSSIERS.map((d, i) => (
           <li key={d.id} className={`ix-row ${hot && hot !== d.id ? 'dim' : ''}`}>
             <button onClick={() => onOpen(d.id)} onPointerEnter={() => setHot(d.id)} onFocus={() => setHot(d.id)} data-cursor="OPEN">
               <span className="mono ix-n">{String(i + 1).padStart(2, '0')}</span>
-              <span className="ix-t">{d.title}</span>
+              <span className="ix-t">{d.title}<svg className="ix-u" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">{UNDER.map((p, k) => <path key={k} d={p} pathLength={1} vectorEffect="non-scaling-stroke" />)}</svg></span>
               <span className="ix-tag">{d.tag}{d.demo ? ' · runs in your browser' : ''}{d.liveUrl ? ' · live site' : ''}</span>
               <span className="ix-a" aria-hidden="true">↗</span>
             </button>
           </li>
         ))}
       </ol>
-      <div ref={card} className={`ix-card ${hot ? 'on' : ''}`} aria-hidden="true">{hot && <Poster id={hot} />}</div>
+      <div ref={card} className={`ix-card ${hot ? 'on' : ''}`} aria-hidden="true"><i className="tape" />{hot && <Poster id={hot} />}</div>
     </section>
   );
 }
@@ -81,35 +77,32 @@ function Cube({ group, items, i }: { group: string; items: string[]; i: number }
 export function Skills() {
   return (
     <section id="skills" className="skills">
-      <header className="sec-h"><span className="mono">03 · THE TOOLBOX</span><h2>Grab a cube. <em>Give it a spin.</em></h2></header>
+      <header className="sec-h"><span className="mono">03 · THE TOOLBOX</span><h2>Grab a cube. <em>Give it a spin.</em></h2><span className="hand">paper cubes, one per toolbox. drag to turn.</span></header>
       <div className="cubes">{SKILLS.map((s, i) => <Cube key={s.group} group={s.group} items={s.items} i={i} />)}</div>
     </section>
   );
 }
 
-/** Contact: moving the cursor stamps shapes that shrink away. */
+/** Contact: your cursor draws in pen across the page, and the ink fades away. */
 export function Contact() {
   const cv = useRef<HTMLCanvasElement>(null), [copied, setCopied] = useState(false);
   useEffect(() => {
     const c = cv.current; if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const g = c.getContext('2d')!, dpr = Math.min(2, devicePixelRatio), cols = ['#FF5B2E', '#8FB3FF', '#FFB547', '#B794FF', '#5BD38A'];
-    const shapes: { x: number; y: number; s: number; k: number; c: string; r: number }[] = [];
-    let raf = 0, lx = 0, ly = 0, n = 0;
+    const g = c.getContext('2d')!, dpr = Math.min(2, devicePixelRatio);
+    const pts: { x: number; y: number; t: number }[] = [];
+    let raf = 0;
     const size = () => { c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr; }; size();
-    const mv = (e: PointerEvent) => {
-      const b = c.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-      if (Math.hypot(x - lx, y - ly) < 46) return; lx = x; ly = y;
-      shapes.push({ x, y, s: 34 + Math.random() * 30, k: n % 3, c: cols[n++ % cols.length], r: Math.random() * Math.PI });
-      if (shapes.length > 40) shapes.shift();
-    };
+    const mv = (e: PointerEvent) => { const b = c.getBoundingClientRect(); pts.push({ x: e.clientX - b.left, y: e.clientY - b.top, t: performance.now() }); };
     const tick = () => {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, c.clientWidth, c.clientHeight);
-      for (const s of shapes) {
-        s.s *= 0.965; if (s.s < 1) continue; g.fillStyle = s.c; g.save(); g.translate(s.x, s.y); g.rotate(s.r); g.beginPath();
-        if (s.k === 0) g.arc(0, 0, s.s / 2, 0, Math.PI * 2); else if (s.k === 1) g.rect(-s.s / 2, -s.s / 2, s.s, s.s); else { g.moveTo(0, -s.s / 2); g.lineTo(s.s / 2, s.s / 2); g.lineTo(-s.s / 2, s.s / 2); g.closePath(); }
-        g.fill(); g.restore();
+      const now = performance.now(), pen = getComputedStyle(c).color;
+      while (pts.length && now - pts[0].t > 1800) pts.shift();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, c.clientWidth, c.clientHeight); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = pen;
+      for (let i = 2; i < pts.length; i++) {
+        const a = pts[i - 2], b = pts[i - 1], q = pts[i], age = (now - q.t) / 1800;
+        g.globalAlpha = Math.max(0, 1 - age); g.lineWidth = 2.4 + Math.sin(i * 0.7) * 0.6;
+        g.beginPath(); g.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); g.quadraticCurveTo(b.x, b.y, (b.x + q.x) / 2, (b.y + q.y) / 2); g.stroke();
       }
-      raf = requestAnimationFrame(tick);
+      g.globalAlpha = 1; raf = requestAnimationFrame(tick);
     };
     const sec = c.parentElement!; sec.addEventListener('pointermove', mv); addEventListener('resize', size); raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); sec.removeEventListener('pointermove', mv); removeEventListener('resize', size); };
@@ -120,7 +113,8 @@ export function Contact() {
       <canvas ref={cv} className="ct-canvas" aria-hidden="true" />
       <div className="ct-in">
         <span className="mono">04 · SAY HELLO</span>
-        <h2>Let&apos;s build something <em>that works.</em></h2>
+        <h2>Let&apos;s build something that <Mark type="circle" padding={10} strokeWidth={3}><em>works.</em></Mark></h2>
+        <span className="hand">(you can doodle here, by the way)</span>
         <div className="ctas">
           <button className="btn pri" onClick={copy} data-cursor="COPY">{copied ? 'Email copied' : `Copy ${STAGE.email}`}</button>
           <a className="btn" href={STAGE.github} target="_blank" rel="noreferrer" data-cursor="OPEN">GitHub ↗</a>
