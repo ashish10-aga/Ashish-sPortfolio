@@ -11,7 +11,8 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * The river. A hand-drawn river winds down the page; each project is a paper raft floating by
  * on alternating banks, bobbing gently and drifting with the current as you scroll. A paper boat
- * travels the river with your scroll position. The page scrolls normally the whole time.
+ * travels the river with your scroll position and, at the end, lands on a small island: the
+ * destination. The page scrolls normally the whole time.
  */
 
 const SKETCH: Record<string, { nodes: string[]; key: number; note: string }> = {
@@ -77,6 +78,21 @@ function Boat() {
 }
 
 const gen = rough.generator();
+type Isle = { x: number; y: number; s: number; fill: string; sand: string[]; rings: string[]; trunk: string; leaves: string[]; pole: string; flag: string; mark: string[] };
+/** The island at the river mouth: sand, one palm, a flag that goes up when the boat lands. */
+function island(x: number, y: number, s: number): Isle {
+  const rx = 150 * s, ry = 44 * s, pts: [number, number][] = [];
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, n = 1 + Math.sin(i * 2.3) * 0.07 + Math.cos(i * 1.1) * 0.05; pts.push([x + Math.cos(a) * rx * n, y + Math.sin(a) * ry * n]); }
+  const fill = smooth([...pts, pts[0]]) + ' Z';
+  const sand = gen.toPaths(gen.curve([...pts, pts[0], pts[1]], { seed: 8, roughness: 1.2, strokeWidth: 2 })).map((q) => q.d);
+  const rings = [1.35, 1.7].flatMap((k, j) => gen.toPaths(gen.ellipse(x, y + 6 * s, rx * 2 * k, ry * 2 * k, { seed: 30 + j, roughness: 1.6, strokeWidth: 1.2 })).map((q) => q.d));
+  const bx = x + 96 * s, by = y - 4 * s, tx = x + 70 * s, ty = y - 126 * s;
+  const trunk = `M${bx} ${by} Q${x + 112 * s} ${y - 66 * s} ${tx} ${ty}`;
+  const leaves = [[-74, 12], [-44, -18], [8, -30], [52, -10], [80, 20], [-20, 30]].map(([dx, dy]) => `M${tx} ${ty} q${dx * 0.5 * s} ${(dy - 34) * s} ${dx * s} ${(dy + 6) * s}`);
+  const px = x - 96 * s, py = y + 4 * s;
+  return { x, y, s, fill, sand, rings, trunk, leaves, pole: `M${px} ${py} L${px} ${py - 92 * s}`, flag: `M${px} ${py - 92 * s} l${38 * s} ${11 * s} l${-38 * s} ${11 * s} Z`,
+    mark: [`M${x - 2 * s} ${y + 6 * s} l${18 * s} ${14 * s}`, `M${x + 16 * s} ${y + 6 * s} l${-18 * s} ${14 * s}`] };
+}
 function smooth(pts: [number, number][]) {
   let d = `M${pts[0][0]} ${pts[0][1]}`;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -88,7 +104,7 @@ function smooth(pts: [number, number][]) {
 
 export function River({ onOpen }: { onOpen: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null), center = useRef<SVGPathElement>(null), boat = useRef<SVGGElement>(null);
-  const [geo, setGeo] = useState<{ w: number; h: number; c: string; banks: string[]; water: string[]; ripples: string[]; narrow: boolean } | null>(null);
+  const [geo, setGeo] = useState<{ w: number; h: number; c: string; banks: string[]; water: string[]; ripples: string[]; narrow: boolean; isle: Isle } | null>(null);
   const order = useMemo(() => ['the-house', 'career-path-prediction', 'pixelpeek', 'vibe-commerce', 'pdf-ai-scoper', 'huffman-compression', 'airline-management', 'portfolio']
     .map((id) => DOSSIERS.find((d) => d.id === id)).filter(Boolean) as Dossier[], []);
 
@@ -101,7 +117,10 @@ export function River({ onOpen }: { onOpen: (id: string) => void }) {
       const mid = narrow ? 30 : w / 2, A = narrow ? 12 : Math.min(150, w * 0.09);
       const pts: [number, number][] = [[mid, 0]];
       rafts.forEach((r, i) => { const y = r.offsetTop + r.offsetHeight / 2; pts.push([mid + (narrow ? (i % 2 ? A : -A) : i % 2 ? -A : A), y]); });
-      pts.push([mid, h]);
+      // The river runs out at the island's north shore.
+      const ie = el.querySelector<HTMLElement>('.rv-isle'), is = narrow ? 0.62 : 1;
+      const ix = narrow ? w / 2 : mid, iy = ie ? ie.offsetTop + ie.offsetHeight * 0.62 : h - 120;
+      pts.push([(ix + pts[pts.length - 1][0]) / 2, iy - 170 * is], [ix, iy - 58 * is]);
       const hw = narrow ? 14 : 34, seed = 17;
       const bank = (dx: number, s: number) => gen.toPaths(gen.curve(pts.map(([x, y]) => [x + dx, y] as [number, number]), { seed: s, roughness: 1.3, bowing: 1, strokeWidth: 2 })).map((p) => p.d);
       const ripples: string[] = [];
@@ -115,7 +134,7 @@ export function River({ onOpen }: { onOpen: (id: string) => void }) {
       dense.push(pts[pts.length - 1]);
       const poly = [...dense.map(([x, y]) => [x - hw + 4, y] as [number, number]), ...dense.slice().reverse().map(([x, y]) => [x + hw - 4, y] as [number, number])];
       const water = gen.toPaths(gen.polygon(poly, { seed: 5, stroke: 'none', fill: 'x', fillStyle: 'hachure', hachureGap: narrow ? 6 : 9, hachureAngle: -35, fillWeight: 1.1, roughness: 1.4 })).map((p) => p.d);
-      setGeo({ w, h, c: smooth(pts), banks: [...bank(-hw, seed), ...bank(hw, seed + 5)], water, ripples, narrow });
+      setGeo({ w, h, c: smooth(pts), banks: [...bank(-hw, seed), ...bank(hw, seed + 5)], water, ripples, narrow, isle: island(ix, iy, is) });
     };
     build();
     const ro = new ResizeObserver(build); ro.observe(el);
@@ -127,16 +146,18 @@ export function River({ onOpen }: { onOpen: (id: string) => void }) {
     const el = box.current, c = center.current, b = boat.current; if (!el || !c || !b || !geo) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const banks = el.querySelectorAll<SVGPathElement>('.rv-bank path'), rip = el.querySelectorAll<SVGPathElement>('.rv-rip path');
-    const flow = el.querySelector<SVGRectElement>('.rv-flow');
+    const flow = el.querySelector<SVGRectElement>('.rv-flow'), isle = el.querySelector<SVGGElement>('.rv-isle-g');
     const L = c.getTotalLength(); let p = reduced ? 1 : 0, shown = p, t0 = performance.now();
     const place = () => {
       shown += (p - shown) * 0.12;
       banks.forEach((pa) => { pa.style.strokeDashoffset = String(1 - shown); });
       if (flow) flow.setAttribute('height', String(Math.max(0, shown * geo.h)));
       rip.forEach((pa, i) => { pa.style.opacity = i / rip.length < shown ? '1' : '0'; });
+      // The island draws itself in as the boat nears it; the flag goes up when it lands.
+      isle?.classList.toggle('near', shown > 0.8); isle?.classList.toggle('landed', shown > 0.985);
       const at = c.getPointAtLength(Math.max(0.001, shown) * L), ah = c.getPointAtLength(Math.min(L, shown * L + 2));
       const ang = Math.atan2(ah.y - at.y, ah.x - at.x) * 180 / Math.PI - 90, bob = reduced ? 0 : Math.sin((performance.now() - t0) / 500) * 3;
-      b.setAttribute('transform', `translate(${at.x} ${at.y + bob}) rotate(${Math.max(-25, Math.min(25, ang * 0.35)) + bob}) scale(${geo.narrow ? 0.45 : 1})`);
+      b.setAttribute('transform', `translate(${at.x} ${at.y + bob}) rotate(${Math.max(-25, Math.min(25, ang * 0.35)) * Math.min(1, (1 - shown) * 8) + bob}) scale(${geo.narrow ? 0.45 : 1})`);
     };
     const st = ScrollTrigger.create({ trigger: el, start: 'top 75%', end: 'bottom 70%', onUpdate: (s) => { p = s.progress; } });
     gsap.ticker.add(place); place();
@@ -166,13 +187,25 @@ export function River({ onOpen }: { onOpen: (id: string) => void }) {
             <g className="rv-water" clipPath="url(#rv-flow)">{geo.water.map((d, i) => <path key={i} d={d} />)}</g>
             <g className="rv-bank">{geo.banks.map((d, i) => <path key={i} d={d} pathLength={1} />)}</g>
             <g className="rv-rip">{geo.ripples.map((d, i) => <path key={i} d={d} />)}</g>
+            <g className="rv-isle-g">
+              <g className="isle-rings">{geo.isle.rings.map((d, i) => <path key={i} d={d} pathLength={1} />)}</g>
+              <path className="isle-fill" d={geo.isle.fill} />
+              <g className="isle-sand">{geo.isle.sand.map((d, i) => <path key={i} d={d} pathLength={1} />)}</g>
+              <path className="isle-trunk" d={geo.isle.trunk} pathLength={1} />
+              <g className="isle-leaves" style={{ transformOrigin: `${geo.isle.x + 70 * geo.isle.s}px ${geo.isle.y - 126 * geo.isle.s}px` }}>{geo.isle.leaves.map((d, i) => <path key={i} d={d} pathLength={1} style={{ transitionDelay: `${0.5 + i * 0.08}s` }} />)}</g>
+              <g className="isle-mark">{geo.isle.mark.map((d, i) => <path key={i} d={d} pathLength={1} style={{ transitionDelay: `${0.3 + i * 0.2}s` }} />)}</g>
+              <path className="isle-pole" d={geo.isle.pole} pathLength={1} />
+              <path className="isle-flag" d={geo.isle.flag} />
+              <text className="isle-ho" x={geo.isle.x + (geo.narrow ? 120 : -102) * geo.isle.s} y={geo.isle.y - (geo.narrow ? 40 : 100) * geo.isle.s} textAnchor={geo.narrow ? 'start' : 'end'}>land ho!</text>
+            </g>
             <g ref={boat}><Boat /></g>
           </svg>
         )}
         <ol className="rv-list">
           {order.map((d, i) => <li key={d.id} className={`raft-wrap ${i % 2 ? 'r' : 'l'}`}><Raft d={d} i={i} onOpen={onOpen} /></li>)}
         </ol>
-        <p className="rv-end hand"><Scribble amp={1.2}>that&apos;s the whole river.</Scribble> the short list is just below ↓</p>
+        <div className="rv-isle" aria-hidden="true" />
+        <p className="rv-end hand"><Scribble amp={1.2}>that&apos;s the whole river,</Scribble> and the boat made it. the short list is just below ↓</p>
       </div>
     </section>
   );

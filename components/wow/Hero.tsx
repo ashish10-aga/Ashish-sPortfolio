@@ -40,11 +40,11 @@ function Name() {
 }
 
 /** Something on the page you can pick up and throw. A tap (not a drag) runs onOpen. */
-function Thing({ children, x, y, r, delay, area, onOpen, label, cls = '' }: { children: ReactNode; x: string; y: string; r: number; delay: number; area: React.RefObject<HTMLDivElement | null>; onOpen?: () => void; label: string; cls?: string }) {
+function Thing({ children, x, y, mx, my, r, delay, area, onOpen, label, cls = '' }: { children: ReactNode; x: string; y: string; mx: string; my: string; r: number; delay: number; area: React.RefObject<HTMLDivElement | null>; onOpen?: () => void; label: string; cls?: string }) {
   const dragged = useRef(false);
   return (
     <motion.div
-      className={`thing ${cls}`} style={{ left: x, top: y }} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : -1} aria-label={label}
+      className={`thing ${cls}`} style={{ ['--x' as string]: x, ['--y' as string]: y, ['--mx' as string]: mx, ['--my' as string]: my }} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : -1} aria-label={label}
       data-cursor={onOpen ? 'drag or open' : 'drag me'}
       drag dragConstraints={area} dragElastic={0.15} dragTransition={{ power: 0.3, timeConstant: 260 }}
       initial={{ opacity: 0, y: -60, rotate: r - 14 }} animate={{ opacity: 1, y: 0, rotate: r }} transition={{ delay, type: 'spring', stiffness: 140, damping: 16 }}
@@ -121,21 +121,21 @@ export function Hero({ onOpen, onPlay }: { onOpen: (id: string) => void; onPlay:
         <div className="hero-copy">
           <p className="mono kick">SOFTWARE ENGINEER · FULL-STACK + ML</p>
           <Name />
-          <p className="lede">I build <Scribble delay={1700}>full-stack web apps</Scribble> and practical <Mark type="circle" delay={2100} padding={6}>machine learning</Mark>. Four of the projects below run right here in your browser.</p>
+          <p className="lede">I build <Scribble delay={1700} amp={0.7}>full-stack web apps</Scribble> and practical <Mark type="circle" delay={2100} padding={6}>machine learning</Mark>. Four of the projects below run right here in your browser.</p>
           <div className="ctas">
             <a className="btn pri" href="#river" data-cursor="float down"><InkBox seed={11}>See the work ↓</InkBox></a>
             <button className="btn" onClick={onPlay} data-cursor="play"><InkBox seed={23}>Enter THE HOUSE ↗</InkBox></button>
           </div>
         </div>
         <div className="hero-desk" ref={area}>
-          <Thing area={area} x="0%" y="8%" r={-7} delay={0.8} label="Open THE HOUSE project" onOpen={() => onOpen('the-house')} cls="pol"><Poster id="the-house" /><span className="cap">the house</span></Thing>
-          <Thing area={area} x="34%" y="0%" r={5} delay={0.95} label="Open Career Prediction project" onOpen={() => onOpen('career-path-prediction')} cls="pol"><Poster id="career-path-prediction" /><span className="cap">career ml</span></Thing>
-          <Thing area={area} x="70%" y="6%" r={4} delay={1.05} label="Note" cls="sticky"><span className="hand">now building:</span><p>Python models that coach you at the casino tables.</p></Thing>
-          <Thing area={area} x="18%" y="46%" r={-3} delay={1.15} label="Open PixelPeek project" onOpen={() => onOpen('pixelpeek')} cls="pol"><Poster id="pixelpeek" /><span className="cap">pixelpeek</span></Thing>
-          <Thing area={area} x="52%" y="40%" r={2} delay={1.3} label="A note about me, written as code" cls="code"><i className="clip" aria-hidden="true" />
+          <Thing area={area} x="0%" y="8%" mx="0%" my="2%" r={-7} delay={0.8} label="Open THE HOUSE project" onOpen={() => onOpen('the-house')} cls="pol"><Poster id="the-house" /><span className="cap">the house</span></Thing>
+          <Thing area={area} x="34%" y="0%" mx="50%" my="0%" r={5} delay={0.95} label="Open Career Prediction project" onOpen={() => onOpen('career-path-prediction')} cls="pol"><Poster id="career-path-prediction" /><span className="cap">career ml</span></Thing>
+          <Thing area={area} x="70%" y="6%" mx="50%" my="33%" r={4} delay={1.05} label="Note" cls="sticky"><span className="hand">now building:</span><p>Python models that coach you at the casino tables.</p></Thing>
+          <Thing area={area} x="18%" y="46%" mx="3%" my="36%" r={-3} delay={1.15} label="Open PixelPeek project" onOpen={() => onOpen('pixelpeek')} cls="pol"><Poster id="pixelpeek" /><span className="cap">pixelpeek</span></Thing>
+          <Thing area={area} x="52%" y="40%" mx="2%" my="65%" r={2} delay={1.3} label="A note about me, written as code" cls="code"><i className="clip" aria-hidden="true" />
             <pre><span className="tk">const</span> ashish = {'{'}{'\n'}  builds: [<span className="ts">&apos;web apps&apos;</span>, <span className="ts">&apos;ML&apos;</span>],{'\n'}  shipped: <span className="tn">8</span>,{'\n'}  stack: [<span className="ts">&apos;TS&apos;</span>, <span className="ts">&apos;Python&apos;</span>],{'\n'}  coffee: <span className="tn">Infinity</span>,{'\n'}{'}'};</pre>
           </Thing>
-          <Thing area={area} x="0%" y="80%" r={-4} delay={1.45} label="Ticket to THE HOUSE" onOpen={onPlay} cls="tix"><span className="mono">ADMIT ONE</span><b>THE HOUSE</b><span className="mono">3D CASINO ↗</span></Thing>
+          <Thing area={area} x="0%" y="80%" mx="36%" my="86%" r={-4} delay={1.45} label="Ticket to THE HOUSE" onOpen={onPlay} cls="tix"><span className="mono">ADMIT ONE</span><b>THE HOUSE</b><span className="mono">3D CASINO ↗</span></Thing>
           <Note text="go on, throw them" arrow={[[60, 6], [10, 56]]} w={90} h={70} style={{ left: '66%', top: '-12%' }} delay={1.9} />
         </div>
       </div>
