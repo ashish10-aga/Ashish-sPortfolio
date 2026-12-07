@@ -29,14 +29,6 @@ const DOODLES: { id: string; w: number; h: number; make: Make; style: CSSPropert
     id: 'star', w: 90, h: 90, style: { left: '47%', top: '15%' },
     make: (s) => ink([0, 1, 2, 3, 4, 5].flatMap((i) => { const a = (i * Math.PI) / 3; return inkLine(45 + Math.cos(a) * 10, 45 + Math.sin(a) * 10, 45 + Math.cos(a) * 38, 45 + Math.sin(a) * 38, s + i, { roughness: 0.9 }); }), true),
   },
-  { // a tiny model: scatter points and a fitted line (machine learning)
-    id: 'fit', w: 150, h: 120, style: { right: '35%', bottom: '3%' },
-    make: (s) => [
-      ...ink([...inkLine(14, 104, 140, 104, s), ...inkLine(14, 104, 14, 10, s + 1)]),
-      ...ink([[30, 84], [44, 76], [58, 70], [70, 56], [84, 60], [98, 42], [112, 36], [126, 24]].flatMap(([x, y], i) => inkEllipse(x, y, 7, 7, s + 10 + i, { roughness: 0.6 }))),
-      ...ink(inkLine(22, 92, 136, 18, s + 30, { strokeWidth: 2.2 }), true),
-    ],
-  },
 ];
 
 function Doodle({ make, w, h, style, id, on, boil }: (typeof DOODLES)[number] & { on: boolean; boil: number }) {

@@ -128,12 +128,15 @@ export function Hero({ onOpen, onPlay }: { onOpen: (id: string) => void; onPlay:
           </div>
         </div>
         <div className="hero-desk" ref={area}>
-          <Thing area={area} x="4%" y="6%" r={-7} delay={0.8} label="Open THE HOUSE project" onOpen={() => onOpen('the-house')} cls="pol"><Poster id="the-house" /><span className="cap">the house</span></Thing>
-          <Thing area={area} x="52%" y="2%" r={6} delay={0.95} label="Open Career Prediction project" onOpen={() => onOpen('career-path-prediction')} cls="pol"><Poster id="career-path-prediction" /><span className="cap">career ml</span></Thing>
-          <Thing area={area} x="30%" y="44%" r={-3} delay={1.1} label="Open PixelPeek project" onOpen={() => onOpen('pixelpeek')} cls="pol"><Poster id="pixelpeek" /><span className="cap">pixelpeek</span></Thing>
-          <Thing area={area} x="64%" y="40%" r={4} delay={1.25} label="Note" cls="sticky"><span className="hand">now building:</span><p>Python models that coach you at the casino tables.</p></Thing>
-          <Thing area={area} x="4%" y="72%" r={-4} delay={1.4} label="Ticket to THE HOUSE" onOpen={onPlay} cls="tix"><span className="mono">ADMIT ONE</span><b>THE HOUSE</b><span className="mono">3D CASINO ↗</span></Thing>
-          <Note text="go on, throw them" arrow={[[10, 10], [70, 60]]} w={90} h={80} style={{ left: '78%', top: '-2%' }} delay={1.9} />
+          <Thing area={area} x="0%" y="8%" r={-7} delay={0.8} label="Open THE HOUSE project" onOpen={() => onOpen('the-house')} cls="pol"><Poster id="the-house" /><span className="cap">the house</span></Thing>
+          <Thing area={area} x="34%" y="0%" r={5} delay={0.95} label="Open Career Prediction project" onOpen={() => onOpen('career-path-prediction')} cls="pol"><Poster id="career-path-prediction" /><span className="cap">career ml</span></Thing>
+          <Thing area={area} x="70%" y="6%" r={4} delay={1.05} label="Note" cls="sticky"><span className="hand">now building:</span><p>Python models that coach you at the casino tables.</p></Thing>
+          <Thing area={area} x="18%" y="46%" r={-3} delay={1.15} label="Open PixelPeek project" onOpen={() => onOpen('pixelpeek')} cls="pol"><Poster id="pixelpeek" /><span className="cap">pixelpeek</span></Thing>
+          <Thing area={area} x="52%" y="40%" r={2} delay={1.3} label="A note about me, written as code" cls="code"><i className="clip" aria-hidden="true" />
+            <pre><span className="tk">const</span> ashish = {'{'}{'\n'}  builds: [<span className="ts">&apos;web apps&apos;</span>, <span className="ts">&apos;ML&apos;</span>],{'\n'}  shipped: <span className="tn">8</span>,{'\n'}  stack: [<span className="ts">&apos;TS&apos;</span>, <span className="ts">&apos;Python&apos;</span>],{'\n'}  coffee: <span className="tn">Infinity</span>,{'\n'}{'}'};</pre>
+          </Thing>
+          <Thing area={area} x="0%" y="80%" r={-4} delay={1.45} label="Ticket to THE HOUSE" onOpen={onPlay} cls="tix"><span className="mono">ADMIT ONE</span><b>THE HOUSE</b><span className="mono">3D CASINO ↗</span></Thing>
+          <Note text="go on, throw them" arrow={[[60, 6], [10, 56]]} w={90} h={70} style={{ left: '66%', top: '-12%' }} delay={1.9} />
         </div>
       </div>
       <Scratch />

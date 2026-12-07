@@ -33,7 +33,7 @@ export default function Career() {
         <li><b>3 Career family</b><span className="big">{NAMES[out.best]}</span><span>{CAREERS[out.best]}</span></li>
       </ol>
       {api && <div className="lab-pipe"><li><b>HOSTED MODEL (trained on the real dataset)</b>{hosted ? <><span className="big">Cluster {hosted.cluster}</span><span>{hosted.career}</span></> : <span>{apiErr ? 'The model service is unreachable, showing the demo model above.' : 'Calling the model…'}</span>}</li></div>}
-      <p className="lab-warn">Demo mode: the respondent dataset is private, so these centroids are illustrative. The pipeline and the career mapping are the repository’s. A hosted model API can replace this with the trained one (see services/career-api).</p>
+      <p className="lab-warn">Demo mode: the respondent dataset is private, so these centroids are illustrative. The pipeline and the career mapping are the repository’s. A hosted model API can replace this with the trained one (see the tailored-career-prediction repository).</p>
     </div>
   );
 }
