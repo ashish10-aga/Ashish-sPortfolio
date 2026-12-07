@@ -15,7 +15,7 @@ import { THEME_SCRIPT } from '@/lib/notebook';
 export function generateStaticParams() { return DOSSIERS.map((d) => ({ id: d.id })); }
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; const d = DOSSIERS.find((x) => x.id === id);
-  return d ? { title: `${d.title} | Ashish Agarwal`, description: d.summary } : {};
+  return d ? { title: d.title, description: d.summary, openGraph: { title: `${d.title} | Ashish Agarwal`, description: d.summary } } : {};
 }
 /** Standalone case study, in the same system as the portfolio. Server-rendered, readable without JavaScript. */
 export default async function CaseStudy({ params }: { params: Promise<{ id: string }> }) {

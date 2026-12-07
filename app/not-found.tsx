@@ -8,6 +8,8 @@ import '@/app/signal.css';
 import '@/app/wow.css';
 import { THEME_SCRIPT } from '@/lib/notebook';
 
+export const metadata = { title: 'Page not found' };
+
 export default function NotFound() {
   return (
     <main id="nb" className="wow nf" data-theme="paper" suppressHydrationWarning>

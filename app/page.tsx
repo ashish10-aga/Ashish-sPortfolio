@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import House from '@/components/house/House';
 import { STAGE } from '@/content/stage';
 
-export const metadata: Metadata = { title: `${STAGE.name} | ${STAGE.role}`, description: STAGE.tagline, openGraph: { title: `${STAGE.name} | ${STAGE.role}`, description: STAGE.tagline, type: 'website' }, twitter: { card: 'summary_large_image', title: `${STAGE.name} | ${STAGE.role}`, description: STAGE.tagline } };
+export const metadata: Metadata = { title: { absolute: `${STAGE.name} | ${STAGE.role}` }, description: STAGE.tagline, openGraph: { title: `${STAGE.name} | ${STAGE.role}`, description: STAGE.tagline, type: 'website' }, twitter: { card: 'summary_large_image', title: `${STAGE.name} | ${STAGE.role}`, description: STAGE.tagline } };
 export const viewport: Viewport = { themeColor: '#F3EEE3', colorScheme: 'light dark' };
 
 /** Server-rendered semantic content: readable with JavaScript off, by screen readers and by crawlers. */
