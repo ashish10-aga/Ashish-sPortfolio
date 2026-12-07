@@ -63,7 +63,7 @@ export default function Wow() {
   const [open, setOpen] = useState<string | null>(null), [pal, setPal] = useState(false), [theme, setTheme] = useState<Theme>('paper'), [pen, setPen] = useState(0);
 
   useLayoutEffect(() => {
-    try { setPen(Number(localStorage.getItem('agentsh-pen')) || 0); const t = localStorage.getItem('agentsh-theme') as Theme | null; setTheme(t ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper')); } catch { /* private mode */ }
+    try { setPen(Number(localStorage.getItem('agentsh-pen')) || 0); const t = localStorage.getItem('agentsh-theme') as Theme | null; setTheme(t ?? 'paper'); /* paper first; night only if the visitor picked it */ } catch { /* private mode */ }
   }, []);
   const pick = (i: number) => { setPen(i); try { localStorage.setItem('agentsh-pen', String(i)); } catch { /* ignore */ } };
   const flip = () => setTheme((t) => { const n = t === 'paper' ? 'night' : 'paper'; try { localStorage.setItem('agentsh-theme', n); } catch { /* ignore */ } return n; });

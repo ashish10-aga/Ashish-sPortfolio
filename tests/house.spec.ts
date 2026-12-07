@@ -159,3 +159,11 @@ test.describe('Standalone pages', () => {
     await expect(page.locator('.wow.is-live')).toBeAttached();
   });
 });
+
+test('the portfolio opens on the paper (light) theme even when the device is in dark mode', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await skipIntro(page); await page.goto('/');
+  await expect(page.locator('.wow')).toHaveAttribute('data-theme', 'paper');
+  await page.goto('/projects/pixelpeek');
+  await expect(page.locator('.wow.cs')).toHaveAttribute('data-theme', 'paper');
+});
