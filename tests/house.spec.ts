@@ -33,9 +33,9 @@ test.describe('AGENTSH intro', () => {
 test.describe('Portfolio', () => {
   // Wait for hydration (.is-live is client-only): keyboard shortcuts cannot work before the page's JavaScript runs.
   test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
-  test('shows 8 projects in the index, 8 notebook spreads and 4 skill cubes', async ({ page }) => {
+  test('shows 8 projects in the index, 8 rafts on the river and 4 skill cubes', async ({ page }) => {
     await expect(page.locator('.ix-row')).toHaveCount(8);
-    await expect(page.locator('.spread')).toHaveCount(8);
+    await expect(page.locator('.raft')).toHaveCount(8);
     await expect(page.locator('.cube')).toHaveCount(4);
   });
   test('a polaroid can be thrown around, and a tap opens its project', async ({ page }) => {
@@ -59,6 +59,17 @@ test.describe('Portfolio', () => {
     await page.locator('.lede').click({ clickCount: 3 });
     await expect(page.locator('.pen-sel path').first()).toBeAttached();
     await page.mouse.click(5, 300); await expect(page.locator('.pen-sel')).toHaveCount(0, { timeout: 3000 });
+  });
+  test('a raft opens its project, and the page scrolls normally past the river', async ({ page }) => {
+    await page.locator('.raft', { hasText: 'Vibe Commerce' }).getByRole('button', { name: /Read the story/ }).click({ force: true }); // rafts bob forever, so they are never "stable"
+    await expect(page.locator('.sg-dos h2')).toContainText('Vibe'); await page.keyboard.press('Escape');
+    const y0 = await page.evaluate(() => scrollY); await page.mouse.wheel(0, 2500); await page.waitForTimeout(900);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 1500);
+  });
+  test('the pen colour can be changed', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 1000) < 760, 'the pen picker is desktop only');
+    await page.getByRole('radio', { name: 'blue ink' }).click();
+    await expect(page.getByRole('radio', { name: 'blue ink' })).toHaveAttribute('aria-checked', 'true');
   });
   test('theme switches between paper and night', async ({ page }) => {
     const root = page.locator('.wow'); const before = await root.getAttribute('data-theme');

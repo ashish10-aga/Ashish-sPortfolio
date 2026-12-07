@@ -1,8 +1,8 @@
 /* ── AGENTSH · the notebook ─────────────────────────────────────────
    One idea everywhere: paper and ink. Every line is hand-drawn, the pen is the accent,
    and the theme only swaps the paper (cream ↔ blue-black) and the pen (red ink ↔ yellow pencil). */
-.wow[data-theme="paper"]{--paper:#F3EEE3;--paper-2:#EBE4D5;--ink:#1C1A17;--ink-2:#5E574C;--rule:rgba(28,26,23,.10);--pen:#D23F27;--tape:rgba(214,200,160,.7);--shadow:rgba(60,45,20,.22)}
-.wow[data-theme="night"]{--paper:#12141A;--paper-2:#191C24;--ink:#ECE6D8;--ink-2:#A19C90;--rule:rgba(236,230,216,.09);--pen:#F2C94C;--tape:rgba(242,201,76,.25);--shadow:rgba(0,0,0,.55)}
+.wow[data-theme="paper"]{--water:#7FA6CF;--paper:#F3EEE3;--paper-2:#EBE4D5;--ink:#1C1A17;--ink-2:#5E574C;--rule:rgba(28,26,23,.10);--pen:#D23F27;--tape:rgba(214,200,160,.7);--shadow:rgba(60,45,20,.22)}
+.wow[data-theme="night"]{--water:#3D6A96;--paper:#12141A;--paper-2:#191C24;--ink:#ECE6D8;--ink-2:#A19C90;--rule:rgba(236,230,216,.09);--pen:#F2C94C;--tape:rgba(242,201,76,.25);--shadow:rgba(0,0,0,.55)}
 /* hand the dossier, palette and intro the same palette */
 .wow[data-theme]{--bg:var(--paper);--fg:var(--ink);--dim:var(--ink-2);--line:var(--rule);--line2:var(--rule);--sig:var(--pen);--blue:var(--pen);--violet:var(--pen)}
 .wow{background:var(--paper);color:var(--ink);font:400 17px/1.55 "Instrument Sans Variable",system-ui,sans-serif;min-height:100vh;overflow-x:clip;transition:background .5s,color .5s;
@@ -57,7 +57,8 @@
 .wow .hero-copy{display:flex;flex-direction:column;gap:26px;padding-left:clamp(20px,3vw,40px)}
 .wow .kick{margin:0}
 .wow .nm{margin:0;font-size:clamp(76px,11.5vw,196px);line-height:.86;display:flex;flex-direction:column}
-.wow .nm-l{display:block;overflow:hidden;padding:0 .02em .06em}
+.wow .nm-l{display:block;padding:0 .02em .06em}
+.wow .nm-mask{display:inline-block;overflow:hidden;padding:0 .04em .08em;vertical-align:top}
 .wow .nm-l.it{font-style:italic;padding-left:.5em}
 .wow .nm-c{display:inline-block;font-variation-settings:"wght" 280,"SOFT" 0,"WONK" 1;will-change:transform}
 .wow .nm-l.it .nm-c{font-variation-settings:"wght" 520,"SOFT" 0,"WONK" 1;color:var(--pen)}
@@ -87,37 +88,39 @@
 .wow .s-reveal{margin-top:6px;border:0;background:none;padding:6px 0;color:#7A7368;text-decoration:underline;cursor:pointer;font-size:12px}
 @media (max-width:900px){.wow .hero-grid{grid-template-columns:1fr}.wow .hero-desk{height:520px}.wow .scratch{position:relative;left:auto;bottom:auto;margin:30px auto 0;transform:none;width:min(100%,320px)}.wow .hero-margin{display:none}.wow .hn{display:none}}
 
-/* notebook */
-.wow .nb{position:relative;overflow:hidden}
-.wow .nb-head{position:absolute;z-index:3;left:clamp(16px,5vw,80px);top:96px;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
-.wow .nb-head h2{margin:0;font-size:clamp(30px,3vw,46px)}
-.wow .nb-hint{font-size:22px}
-.wow .nb-track{display:flex;width:max-content}
-.wow .spread-wrap{width:100vw;height:100vh;display:grid;place-items:center;padding:160px clamp(16px,5vw,80px) 56px}
-.wow .spread{width:min(1240px,100%);height:100%;max-height:660px;display:grid;grid-template-columns:1fr 1fr;background:var(--paper-2);box-shadow:0 30px 60px -30px var(--shadow),inset 0 0 0 1px var(--rule);position:relative}
-.wow .spread::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:60px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(0,0,0,.09),transparent);pointer-events:none}
-.wow .page{padding:clamp(22px,3vw,44px);position:relative;min-width:0}
-.wow .page.left{background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);display:flex;flex-direction:column;gap:12px;overflow:auto}
-.wow .page.right{display:grid;place-items:center;background-image:radial-gradient(var(--rule) 1.2px,transparent 1.4px);background-size:20px 20px}
-.wow .pg{position:absolute;right:24px;bottom:16px}
-.wow .page h3{margin:0;font-size:clamp(36px,4vw,64px);line-height:.95;font-variation-settings:"SOFT" 100,"WONK" 1}
-.wow .page .tag{color:var(--pen)}
-.wow .sum{margin:0;font-size:18px;max-width:46ch}
-.wow .facts{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px;line-height:1.45;color:var(--ink-2)}
-.wow .facts li{display:grid;grid-template-columns:26px 1fr;gap:6px}
-.wow .facts svg{overflow:visible;margin-top:2px}
-.wow .facts .ink path{stroke:var(--pen)}
-.wow .sp-ctas{margin-top:auto;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;padding-top:10px}
+/* the river */
+.wow .rv{padding:130px clamp(16px,5vw,80px) 60px;max-width:1440px;margin:0 auto}
+.wow .rv-head{display:flex;flex-direction:column;gap:10px;margin-bottom:40px;max-width:720px}
+.wow .rv-head h2{margin:0;font-size:clamp(42px,6vw,96px);line-height:.95}
+.wow .rv-body{position:relative;padding:40px 0 20px}
+.wow .rv-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.wow .rv-center{fill:none;stroke:none}
+.wow .rv-water path{fill:none;stroke:var(--water);stroke-width:1.2;stroke-linecap:round}
+.wow .rv-bank path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.wow .rv-rip path{fill:none;stroke:color-mix(in srgb,var(--pen) 70%,transparent);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .8s}
+.wow .boat-hull{fill:var(--paper-2);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.wow .boat-sail{fill:var(--pen);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.wow .boat-line{stroke:var(--ink);stroke-width:1.5}
+.wow .rv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wow .raft-wrap{width:min(560px,43%);position:static}
+.wow .raft-wrap.l{align-self:flex-start}.wow .raft-wrap.r{align-self:flex-end}
+.wow .raft-wrap+.raft-wrap{margin-top:-90px}
+.wow .raft{position:relative;padding:26px 26px 20px;background:var(--paper-2);box-shadow:0 24px 40px -22px var(--shadow),inset 0 0 0 1px var(--rule);
+  background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);animation:raft-bob var(--bob,6s) ease-in-out var(--bob-d,0s) infinite alternate;transform-origin:50% 100%}
+@keyframes raft-bob{0%{transform:translateY(-5px) rotate(var(--tilt,0deg))}100%{transform:translateY(6px) rotate(calc(var(--tilt,0deg) * -1))}}
+.wow .raft-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wow .raft .tag{color:var(--pen)}
+.wow .raft h3{margin:10px 0 8px;font-size:clamp(32px,3.2vw,50px);line-height:.98;font-variation-settings:"SOFT" 100,"WONK" 1}
+.wow .raft .sum{margin:0 0 6px;font-size:16.5px;color:var(--ink)}
+.wow .raft-sketch{display:block;width:100%;max-width:400px;margin:6px auto 0;overflow:visible}
+.wow .raft-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-top:8px}
 .wow .stack{font-size:21px;color:var(--ink-2)}
-.wow .sketch{width:100%;max-width:470px;max-height:100%;overflow:visible}
-.wow .sk-t{font:600 21px Caveat,cursive;fill:var(--ink);opacity:0;transition:opacity .5s}
-.wow .sk-note{font:700 22px Caveat,cursive;fill:var(--pen);opacity:0;transition:opacity .6s}
+.wow .sk-t{font:600 17px Caveat,cursive;fill:var(--ink);opacity:0;transition:opacity .5s}
+.wow .sk-note{font:700 19px Caveat,cursive;fill:var(--pen);opacity:0;transition:opacity .6s}
 .wow .sk-t.on,.wow .sk-note.on{opacity:1}
-.wow .nb-progress{position:absolute;left:clamp(16px,5vw,80px);right:clamp(16px,5vw,80px);bottom:22px;height:2px;background:var(--rule)}
-.wow .nb-progress i{display:block;height:100%;background:var(--pen);transform-origin:0 50%}
-@media (max-width:899px),(prefers-reduced-motion:reduce){
-  .wow .nb{padding:110px 0 40px}.wow .nb-head{position:relative;top:0;margin-bottom:24px}.wow .nb-track{flex-direction:column;width:auto;gap:28px}
-  .wow .spread-wrap{width:auto;height:auto;padding:0 clamp(16px,5vw,80px)}.wow .spread{grid-template-columns:1fr;max-height:none}.wow .spread::after{display:none}.wow .nb-progress{display:none}}
+.wow .rv-end{margin:70px 0 0;text-align:center;font-size:26px}
+@media (max-width:899px){.wow .raft-wrap{width:auto;margin-left:58px}.wow .raft-wrap+.raft-wrap{margin-top:36px}.wow .raft-wrap.r,.wow .raft-wrap.l{align-self:stretch}}
+@media (prefers-reduced-motion:reduce){.wow .raft{animation:none}.wow .rv-bank path{stroke-dashoffset:0}}
 
 /* index */
 .wow .sec-h{display:flex;flex-direction:column;gap:10px;margin-bottom:40px}
@@ -179,3 +182,27 @@ html.wow-cursor .wow,html.wow-cursor .wow *{cursor:none!important}
 @media (prefers-reduced-motion:reduce){.wow .ink path{transition:none}.pen-sel .draw path{animation:none;stroke-dashoffset:0}}
 /* rough-notation marks follow the theme's pen */
 .wow .rough-annotation path{stroke:var(--pen)!important}
+
+/* the AGENTSH intro keeps its original dark stage on every theme */
+.wow .ash{--fg:#E8ECF4;--sig:#FF5B2E;--dim:#8A93A6;--line2:rgba(122,162,255,.28);--blue:#7AA2FF}
+/* scribbled underlines */
+.wow .scrib{position:relative;display:inline-block;white-space:nowrap}
+.wow .scrib-svg{position:absolute;left:-10px;overflow:visible;pointer-events:none}
+.wow .scrib-svg path{fill:none;stroke:var(--pen);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.wow .scrib.on .scrib-svg path{transition:stroke-dashoffset .75s cubic-bezier(.5,.05,.3,1)}
+.wow .scrib.on .scrib-svg path.back{transition-duration:.4s;transition-delay:.72s}
+.wow .scrib.on .scrib-svg path{stroke-dashoffset:0}
+.wow .ix-u path.back{transition-delay:.45s;transition-duration:.3s}
+/* pen picker, signature */
+.wow .pens{display:flex;gap:6px;align-items:center}
+.wow .pens button{width:18px;height:18px;border-radius:50% 46% 52% 48%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--rule);cursor:pointer;padding:0;transition:transform .2s}
+.wow .pens button[aria-checked="true"]{transform:scale(1.25);box-shadow:0 0 0 1.5px var(--ink)}
+.wow .pens button:hover{transform:scale(1.2)}
+.wow .sig{font:700 clamp(54px,6vw,86px)/1 Caveat,cursive;color:var(--pen);transform:rotate(-4deg);clip-path:inset(-20% 100% -20% 0);transition:clip-path 1.6s cubic-bezier(.6,.1,.3,1)}
+.wow .sig.on{clip-path:inset(-20% -5% -20% 0)}
+@media (max-width:760px){.wow .pens{display:none}}
+@media (prefers-reduced-motion:reduce){.wow .sig{clip-path:none;transition:none}}
+/* torn-paper footer edge */
+.wow .foot{position:relative;background:var(--paper-2);border-top:0}
+.wow .foot::before{content:"";position:absolute;left:0;right:0;top:-12px;height:13px;background:var(--paper-2);
+  clip-path:polygon(0 100%,0 40%,3% 70%,6% 30%,9% 65%,12% 20%,15% 60%,18% 35%,21% 75%,24% 25%,27% 55%,30% 15%,33% 60%,36% 40%,39% 80%,42% 30%,45% 65%,48% 20%,51% 55%,54% 35%,57% 75%,60% 25%,63% 60%,66% 10%,69% 55%,72% 40%,75% 70%,78% 20%,81% 60%,84% 35%,87% 75%,90% 25%,93% 60%,96% 30%,100% 55%,100% 100%)}

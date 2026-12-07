@@ -14,7 +14,7 @@ export function WowCursor() {
     const move = (e: PointerEvent) => {
       x = e.clientX; y = e.clientY;
       const t = (e.target as Element | null)?.closest<HTMLElement>('[data-cursor]');
-      const text = (e.target as Element | null)?.closest('p, h1, h2, h3, li, .lede');
+      const text = (e.target as Element | null)?.closest('p, h1, h2, h3, .facts li');
       setLabel(t?.dataset.cursor ?? (text ? 'select to underline' : ''));
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (nib.current) nib.current.style.transform = `translate(${x}px,${y}px)`; });
     };

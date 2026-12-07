@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Poster } from './Art';
-import { Mark, InkBox, Ink, inkArrow } from './ink';
+import { Mark, InkBox, Ink, inkArrow, Scribble } from './ink';
 import { STAGE } from '@/content/stage';
 
 /** Letters swell (variable weight and softness) as the pen, I mean cursor, gets close. */
@@ -27,13 +27,13 @@ function Name() {
     addEventListener('pointermove', move, { passive: true }); raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); removeEventListener('pointermove', move); };
   }, []);
-  const word = (w: string, it: boolean, d0: number) => w.split('').map((c, j) => (
+  const word = (w: string, it: boolean, d0: number) => <span className="nm-mask">{w.split('').map((c, j) => (
     <motion.span key={j} className="nm-c" data-it={it ? '1' : undefined} initial={{ y: '105%' }} animate={{ y: '0%' }} transition={{ delay: d0 + j * 0.035, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>{c}</motion.span>
-  ));
+  ))}</span>;
   return (
     <h1 ref={root} className="nm" aria-label={STAGE.name}>
       <span className="nm-l" aria-hidden="true">{word('Ashish', false, 0.1)}</span>
-      <span className="nm-l it" aria-hidden="true"><Mark type="underline" delay={1300} strokeWidth={3} padding={2}>{word('Agarwal', true, 0.3)}</Mark></span>
+      <span className="nm-l it" aria-hidden="true"><Scribble delay={1300} amp={2.2} width={4}>{word('Agarwal', true, 0.3)}</Scribble></span>
     </h1>
   );
 }
@@ -100,18 +100,28 @@ function Scratch() {
   );
 }
 
+/** A margin note with the time where I am. */
+function Clock() {
+  const [t, setT] = useState('');
+  useEffect(() => {
+    const f = () => setT(new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date()));
+    f(); const id = setInterval(f, 30000); return () => clearInterval(id);
+  }, []);
+  return <p className="hand hero-margin">portfolio, vol. 26{t && <> · {t} in India</>}</p>;
+}
+
 export function Hero({ onOpen, onPlay }: { onOpen: (id: string) => void; onPlay: () => void }) {
   const area = useRef<HTMLDivElement>(null);
   return (
     <section id="top" className="hero">
-      <p className="hand hero-margin" aria-hidden="true">portfolio — vol. 26</p>
+      <Clock />
       <div className="hero-grid">
         <div className="hero-copy">
           <p className="mono kick">SOFTWARE ENGINEER · FULL-STACK + ML</p>
           <Name />
-          <p className="lede">I build <Mark type="underline" delay={1700}>full-stack web apps</Mark> and practical <Mark type="circle" delay={2100} padding={6}>machine learning</Mark>. Four of the projects in this notebook run right here in your browser.</p>
+          <p className="lede">I build <Scribble delay={1700}>full-stack web apps</Scribble> and practical <Mark type="circle" delay={2100} padding={6}>machine learning</Mark>. Four of the projects below run right here in your browser.</p>
           <div className="ctas">
-            <a className="btn pri" href="#notebook" data-cursor="read"><InkBox seed={11}>Open the notebook ↓</InkBox></a>
+            <a className="btn pri" href="#river" data-cursor="float down"><InkBox seed={11}>See the work ↓</InkBox></a>
             <button className="btn" onClick={onPlay} data-cursor="play"><InkBox seed={23}>Enter THE HOUSE ↗</InkBox></button>
           </div>
         </div>

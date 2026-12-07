@@ -69,6 +69,10 @@ export function AshIdentityReveal({ onHandoff, onDone }: { onHandoff: () => void
         if (target && from.width > 0) {
           const to = target.getBoundingClientRect();
           gsap.to(w, { x: to.left - from.left, y: to.top - from.top, scale: to.height / from.height, transformOrigin: '0 0', duration: 0.7, ease: 'power3.inOut' });
+          // Land in the header's own colours, so the hand-off is seamless on light themes too.
+          const tc = getComputedStyle(target), accent = target.querySelector('b');
+          gsap.to([A, S], { color: tc.color, duration: 0.6, ease: 'power2.inOut' });
+          if (accent) gsap.to(G, { color: getComputedStyle(accent).color, duration: 0.6, ease: 'power2.inOut' });
         }
         gsap.to(el, { backgroundColor: 'rgba(6,7,10,0)', duration: 0.7, ease: 'power2.inOut' });
         gsap.to(skip.current, { autoAlpha: 0, duration: 0.2 });

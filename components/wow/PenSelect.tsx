@@ -1,14 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import rough from 'roughjs';
+import { scribble } from './ink';
 
 /**
  * Text selection as a pen stroke. The browser's highlight box is hidden, and each selected
- * line gets a hand-drawn underline instead: it follows your hand while you drag, and draws
+ * line gets a scribbled pen underline instead (a wobbly stroke that overshoots and flicks back): it follows your hand while you drag, and draws
  * itself left to right (line after line) when the selection comes from a double-click or the keyboard.
  */
-type Line = { key: string; x: number; y: number; w: number; d: string[]; animate: boolean; delay: number; dur: number };
-const gen = rough.generator();
+type Line = { key: string; x: number; y: number; w: number; d: string[]; size: number; animate: boolean; delay: number; dur: number };
 
 function hash(s: string) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) % 100000 + 1; }
 
@@ -43,11 +42,11 @@ export function PenSelect() {
         const key = `${Math.round(y)}:${Math.round(x)}`, old = prev.current.get(key);
         if (old && Math.abs(old.w - w) <= 1) { next.set(key, old); return; }
         const seed = hash(key), size = Math.min(3.2, Math.max(1.6, (r.bottom - r.top) * 0.07));
-        const d = gen.toPaths(gen.line(0, 0, w, Math.sin(seed) * 2.5, { seed, roughness: 0.9, bowing: 0.8, strokeWidth: size, disableMultiStroke: w < 30 })).map((p) => p.d);
+        const d = scribble(w, seed, Math.min(2, Math.max(1.1, (r.bottom - r.top) / 17)));
         const animate = !reduced && !dragging.current;
         const dur = Math.min(0.9, 0.18 + w / 900);
-        next.set(key, { key: `${key}:${Math.round(w)}`, x, y, w, d, animate, delay: animate ? t : 0, dur });
-        if (animate) t += dur * 0.85;
+        next.set(key, { key: `${key}:${Math.round(w)}`, x, y, w, d, size, animate, delay: animate ? t : 0, dur });
+        if (animate) t += dur * 1.35;
       });
       prev.current = next; setLines(Array.from(next.values()));
     };
@@ -64,7 +63,7 @@ export function PenSelect() {
       <defs><filter id="pen-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" /><feDisplacementMap in="SourceGraphic" scale="1.2" /></filter></defs>
       {lines.map((l) => (
         <g key={l.key} transform={`translate(${l.x} ${l.y})`} className={l.animate ? 'draw' : ''}>
-          {l.d.map((p, i) => <path key={i} d={p} pathLength={1} style={l.animate ? { animationDelay: `${l.delay + i * 0.06}s`, animationDuration: `${l.dur}s` } : undefined} />)}
+          {l.d.map((p, i) => <path key={i} d={p} pathLength={1} strokeWidth={i ? l.size * 0.7 : l.size} style={l.animate ? { animationDelay: `${l.delay + i * l.dur}s`, animationDuration: `${i ? l.dur * 0.55 : l.dur}s` } : undefined} />)}
         </g>
       ))}
     </svg>

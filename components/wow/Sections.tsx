@@ -5,9 +5,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DOSSIERS, SKILLS } from '@/components/house/signal/data';
 import { STAGE } from '@/content/stage';
 import { Poster } from './Art';
-import { inkLine, Mark } from './ink';
+import { scribble, Mark, useInView } from './ink';
 
-const UNDER = inkLine(0, 8, 1000, 6, 5, { roughness: 1.6, bowing: 2, strokeWidth: 2.5 });
+const UNDER = scribble(600, 77, 1.4);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,7 +36,7 @@ export function Index({ onOpen }: { onOpen: (id: string) => void }) {
           <li key={d.id} className={`ix-row ${hot && hot !== d.id ? 'dim' : ''}`}>
             <button onClick={() => onOpen(d.id)} onPointerEnter={() => setHot(d.id)} onFocus={() => setHot(d.id)} data-cursor="OPEN">
               <span className="mono ix-n">{String(i + 1).padStart(2, '0')}</span>
-              <span className="ix-t">{d.title}<svg className="ix-u" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true">{UNDER.map((p, k) => <path key={k} d={p} pathLength={1} vectorEffect="non-scaling-stroke" />)}</svg></span>
+              <span className="ix-t">{d.title}<svg className="ix-u" viewBox="-10 -10 630 26" preserveAspectRatio="none" aria-hidden="true">{UNDER.map((p, k) => <path key={k} d={p} pathLength={1} vectorEffect="non-scaling-stroke" className={k ? "back" : ""} />)}</svg></span>
               <span className="ix-tag">{d.tag}{d.demo ? ' · runs in your browser' : ''}{d.liveUrl ? ' · live site' : ''}</span>
               <span className="ix-a" aria-hidden="true">↗</span>
             </button>
@@ -83,6 +83,12 @@ export function Skills() {
   );
 }
 
+/** My name, written out left to right when it comes into view. */
+function Signature() {
+  const [ref, on] = useInView<HTMLSpanElement>();
+  return <span ref={ref} className={`sig ${on ? 'on' : ''}`} aria-label="Signed, Ashish">— Ashish</span>;
+}
+
 /** Contact: your cursor draws in pen across the page, and the ink fades away. */
 export function Contact() {
   const cv = useRef<HTMLCanvasElement>(null), [copied, setCopied] = useState(false);
@@ -114,6 +120,7 @@ export function Contact() {
       <div className="ct-in">
         <span className="mono">04 · SAY HELLO</span>
         <h2>Let&apos;s build something that <Mark type="circle" padding={10} strokeWidth={3}><em>works.</em></Mark></h2>
+        <Signature />
         <span className="hand">(you can doodle here, by the way)</span>
         <div className="ctas">
           <button className="btn pri" onClick={copy} data-cursor="COPY">{copied ? 'Email copied' : `Copy ${STAGE.email}`}</button>

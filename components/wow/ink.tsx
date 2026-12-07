@@ -74,3 +74,49 @@ export function InkBox({ seed = 3, children, className = '' }: { seed?: number; 
     </span>
   );
 }
+
+/* ── scribbles ─────────────────────────────────────────────────────────
+   A fast hand underline: it starts with a small hook, wobbles along with uneven pressure,
+   overshoots the end, then flicks back over itself for part of the way, like a real pen. */
+function prng(seed: number) { let t = seed >>> 0 || 1; return () => { t += 0x6d2b79f5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
+function smooth(pts: [number, number][]) {
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+/** Returns [forward stroke, return stroke] for an underline `w` px long. `amp` scales the wobble. */
+export function scribble(w: number, seed = 1, amp = 1): [string, string] {
+  const r = prng(seed), A = (1.6 + r() * 1.4) * amp, drift = (r() - 0.5) * 5 * amp, step = Math.max(10, Math.min(26, w / 6));
+  const fwd: [number, number][] = [[-4 - r() * 4, -2.5 * amp - r() * 2], [2, 0.5]];
+  for (let x = step; x < w; x += step * (0.7 + r() * 0.6)) fwd.push([x, Math.sin(x / (18 + r() * 16)) * A * (0.5 + r()) + (drift * x) / w]);
+  const over = 6 + r() * 10; fwd.push([w + over, drift + (r() - 0.3) * 3 * amp]);
+  const back: [number, number][] = [[w + over, drift + 1], [w + over - 8, drift + 4 * amp]];
+  const len = w * (0.3 + r() * 0.45);
+  for (let x = w - step; x > w - len; x -= step * (0.8 + r() * 0.6)) back.push([x, 3.2 * amp + Math.sin(x / 15) * A * 0.7 + (drift * x) / w + (r() - 0.5) * 2]);
+  return [smooth(fwd), smooth(back)];
+}
+
+/** A word underlined with a scribble, drawn once it scrolls into view. */
+export function Scribble({ children, delay = 0, amp = 1, width = 2.6 }: { children: ReactNode; delay?: number; amp?: number; width?: number }) {
+  const el = useRef<HTMLSpanElement>(null), [w, setW] = useState(0), [on, setOn] = useState(false);
+  useEffect(() => {
+    const e = el.current; if (!e) return;
+    const ro = new ResizeObserver(() => setW(e.offsetWidth)); ro.observe(e);
+    let t = 0;
+    const io = new IntersectionObserver(([x]) => { if (x.isIntersecting) { t = window.setTimeout(() => setOn(true), delay); io.disconnect(); } }, { rootMargin: '0px 0px -10% 0px' });
+    io.observe(e);
+    return () => { ro.disconnect(); io.disconnect(); clearTimeout(t); };
+  }, [delay]);
+  const d = useMemo(() => (w ? scribble(w, Math.round(w * 13), amp) : null), [w, amp]);
+  return (
+    <span ref={el} className={`scrib ${on ? 'on' : ''}`}>
+      {children}
+      {d && <svg className="scrib-svg" style={{ top: `calc(100% - ${Math.round(10 * amp - 4)}px)` }} width={w + 30} height={24 * amp} viewBox={`-10 ${-10 * amp} ${w + 30} ${24 * amp}`} aria-hidden="true">
+        <path d={d[0]} pathLength={1} strokeWidth={width} /><path d={d[1]} pathLength={1} strokeWidth={width * 0.75} className="back" />
+      </svg>}
+    </span>
+  );
+}
