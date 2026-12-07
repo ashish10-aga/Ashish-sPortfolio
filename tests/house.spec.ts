@@ -8,13 +8,15 @@ async function openFile(page: Page, q: string) {
 }
 
 test.describe('AGENTSH intro', () => {
-  test('plays once per session, then hands off to the header brand', async ({ page }) => {
+  test('plays on every fresh load, hands off to the header, and not again after the casino', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.ash')).toBeVisible();
     await expect(page.locator('.ash')).toHaveCount(0, { timeout: 9000 });
     await expect(page.locator('[data-brand-word]')).toBeVisible();
+    await page.locator('.top .btn.pri').click(); await page.getByRole('button', { name: 'Back to the portfolio' }).click();
+    await expect(page.locator('.wow')).toBeVisible(); await expect(page.locator('.ash')).toHaveCount(0);
     await page.reload();
-    await expect(page.locator('.ash')).toHaveCount(0);
+    await expect(page.locator('.ash')).toBeVisible();
   });
   test('Esc skips it and the footer replays it', async ({ page }) => {
     await page.goto('/'); await expect(page.locator('.ash-word')).toBeVisible(); await page.keyboard.press('Escape');
@@ -33,10 +35,10 @@ test.describe('AGENTSH intro', () => {
 test.describe('Portfolio', () => {
   // Wait for hydration (.is-live is client-only): keyboard shortcuts cannot work before the page's JavaScript runs.
   test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
-  test('shows 8 projects in the index, 8 rafts on the river and 4 skill cubes', async ({ page }) => {
+  test('shows 8 projects in the index, 8 rafts on the river and 4 skill books', async ({ page }) => {
     await expect(page.locator('.ix-row')).toHaveCount(8);
     await expect(page.locator('.raft')).toHaveCount(8);
-    await expect(page.locator('.cube')).toHaveCount(4);
+    await expect(page.locator('.book-cap')).toHaveCount(4);
   });
   test('a polaroid can be thrown around, and a tap opens its project', async ({ page }) => {
     const pol = page.getByRole('button', { name: 'Open Career Prediction project' });
@@ -65,6 +67,12 @@ test.describe('Portfolio', () => {
     await expect(page.locator('.sg-dos h2')).toContainText('Vibe'); await page.keyboard.press('Escape');
     const y0 = await page.evaluate(() => scrollY); await page.mouse.wheel(0, 2500); await page.waitForTimeout(900);
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 1500);
+  });
+  test('THE HOUSE always has a way back to the portfolio', async ({ page }) => {
+    await page.locator('.top .btn.pri').click();
+    const back = page.getByRole('button', { name: 'Back to the portfolio' });
+    await expect(back).toBeVisible(); await back.click();
+    await expect(page.locator('.wow')).toBeVisible();
   });
   test('the pen colour can be changed', async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 1000) < 760, 'the pen picker is desktop only');

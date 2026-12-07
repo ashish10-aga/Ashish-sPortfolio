@@ -81,6 +81,11 @@ export default function House({ children }: { children?: ReactNode }) {
   const onEgg = useCallback(() => { eggs.current++; audio.chip(); if (eggs.current >= 3) useHouse.getState().award('egg:ace', 100, 'found the ace'); }, []);
 
   const casino = view === 'play' && mounted && tier !== 'none';
+  // Always-visible way out of the casino, even before the doors open or if 3D is unavailable.
+  const leave = useCallback(() => {
+    audio.set(false); document.exitPointerLock?.(); document.documentElement.classList.remove('locked');
+    useHouse.setState({ view: 'portfolio', entered: false, mode: 'tour', seat: -1 }); window.scrollTo(0, 0);
+  }, []);
   return (
     <div className="house-root">
       {view === 'portfolio' && <Wow />}
@@ -88,6 +93,8 @@ export default function House({ children }: { children?: ReactNode }) {
         <Guard><Stage onOpen={onOpen} onEgg={onEgg} play /></Guard>
         <Overlays onOpen={onOpen} /><PlayUI /><Hud /><Cursor /><Joystick /><Gate />
       </>)}
+      {view === 'play' && <button className="back-home" onClick={leave} data-cursor="BACK">← Back to the portfolio</button>}
+      {view === 'play' && mounted && tier === 'none' && <p className="back-note">THE HOUSE needs WebGL, which this browser has turned off.</p>}
       <div className="sr-only">{children}</div>
       <noscript><p style={{ position: 'fixed', top: 0, color: '#fff' }}>This portfolio is a 3D casino. Enable JavaScript, or use the links below.</p></noscript>
     </div>

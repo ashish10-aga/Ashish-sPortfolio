@@ -10,7 +10,7 @@ import gsap from 'gsap';
  * which reads as "ASH". The timeline then parts them and reveals GENT through the opening,
  * and finally flies the wordmark into the header brand while the overlay fades to the hero.
  *
- * Plays once per browser session. Esc or the skip button finish it instantly. A failsafe
+ * Plays on every fresh page load (not again when you come back from the casino). Esc or the skip button finish it instantly. A failsafe
  * always finishes it, so it can never block the page.
  */
 export const INTRO_KEY = 'agentsh-intro-seen';
@@ -34,7 +34,6 @@ export function AshIdentityReveal({ onHandoff, onDone }: { onHandoff: () => void
     const handoff = () => { if (!handed.current) { handed.current = true; onHandoff(); } };
     const finish = () => {
       if (finished.current) return; finished.current = true; handoff();
-      try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* private mode: it simply plays again */ }
       onDone();
     };
     const fadeOut = () => { handoff(); gsap.to(el, { autoAlpha: 0, duration: 0.25, ease: 'power1.out', onComplete: finish }); };

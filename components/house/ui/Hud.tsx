@@ -28,7 +28,7 @@ export function Hud() {
         <nav className={open ? 'open' : ''} aria-label="Primary">
           {play ? PLAY_NAV.map((n) => <button key={n.label} onClick={() => goSeat(n.k)} data-cursor="GO">{n.label}</button>)
             : NAV.map((n) => <button key={n.label} onClick={() => goTrack(n.track)} aria-current={active === n.track ? 'true' : undefined} data-cursor="GO">{n.label}</button>)}
-          {play ? <button className="skip" onClick={() => { audio.set(false); set({ view: 'portfolio', entered: false, mode: 'tour', seat: -1 }); }} data-cursor="PORTFOLIO">Portfolio</button>
+          {play ? <button className="skip" onClick={() => { audio.set(false); set({ view: 'portfolio', entered: false, mode: 'tour', seat: -1 }); }} data-cursor="PORTFOLIO">← Portfolio</button>
             : <button className="skip" onClick={() => swap('play')} data-cursor="PLAY">Play the games</button>}
         </nav>
         <div className="tools">

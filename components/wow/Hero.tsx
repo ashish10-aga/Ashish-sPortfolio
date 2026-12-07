@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { Poster } from './Art';
 import { Mark, InkBox, Ink, inkArrow, Scribble } from './ink';
 import { STAGE } from '@/content/stage';
+import { Doodles } from './Doodles';
 
 /** Letters swell (variable weight and softness) as the pen, I mean cursor, gets close. */
 function Name() {
@@ -114,6 +115,7 @@ export function Hero({ onOpen, onPlay }: { onOpen: (id: string) => void; onPlay:
   const area = useRef<HTMLDivElement>(null);
   return (
     <section id="top" className="hero">
+      <Doodles />
       <Clock />
       <div className="hero-grid">
         <div className="hero-copy">

@@ -24,6 +24,8 @@ import { Margin } from './Margin';
 
 gsap.registerPlugin(ScrollTrigger);
 type Theme = 'paper' | 'night';
+/** The intro plays once per page load; coming back from THE HOUSE does not replay it. */
+let introPlayed = false;
 /** Pens a visitor can pick. Each theme has its own inks so every pen reads well on that paper. */
 const PENS: Record<Theme, { name: string; c: string }[]> = {
   paper: [{ name: 'red ink', c: '#D23F27' }, { name: 'blue ink', c: '#2550C8' }, { name: 'green ink', c: '#1F7A4F' }, { name: 'graphite', c: '#55524C' }],
@@ -41,7 +43,7 @@ export default function Wow() {
   }, []);
   const pick = (i: number) => { setPen(i); try { localStorage.setItem('agentsh-pen', String(i)); } catch { /* ignore */ } };
   const flip = () => setTheme((t) => { const n = t === 'paper' ? 'night' : 'paper'; try { localStorage.setItem('agentsh-theme', n); } catch { /* ignore */ } return n; });
-  useLayoutEffect(() => { if (introSeen() && new URLSearchParams(location.search).get('intro') !== '1') { setIntro('done'); setLive(true); } }, []);
+  useLayoutEffect(() => { if ((introPlayed || introSeen()) && new URLSearchParams(location.search).get('intro') !== '1') { setIntro('done'); setLive(true); } }, []);
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const kd = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal((v) => !v); } };
@@ -53,7 +55,7 @@ export default function Wow() {
     return () => { removeEventListener('keydown', kd); gsap.ticker.remove(raf); lenis.destroy(); };
   }, []);
 
-  const handoff = useCallback(() => setLive(true), []), introDone = useCallback(() => setIntro('done'), []);
+  const handoff = useCallback(() => setLive(true), []), introDone = useCallback(() => { introPlayed = true; setIntro('done'); }, []);
   const play = useCallback(() => set({ view: 'play', entered: false }), [set]);
   const replay = useCallback(() => { try { sessionStorage.removeItem(INTRO_KEY); } catch { /* ignore */ } scrollTo({ top: 0 }); setRun((n) => n + 1); setIntro('play'); }, []);
   const step = useCallback((dir: 1 | -1) => setOpen((id) => { const i = DOSSIERS.findIndex((d) => d.id === id); return DOSSIERS[(i + dir + DOSSIERS.length) % DOSSIERS.length].id; }), []);
@@ -84,7 +86,7 @@ export default function Wow() {
         <Hero onOpen={setOpen} onPlay={play} />
         <River onOpen={setOpen} />
         <Index onOpen={setOpen} />
-        <Skills />
+        <Skills theme={theme} />
         <Contact />
       </main>
       <footer className="foot mono"><span>© {new Date().getFullYear()} {STAGE.name}</span><button onClick={replay}>Replay intro</button><button onClick={play}>THE HOUSE ↗</button></footer>

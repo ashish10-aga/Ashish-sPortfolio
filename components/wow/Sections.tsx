@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { DOSSIERS, SKILLS } from '@/components/house/signal/data';
+import { DOSSIERS } from '@/components/house/signal/data';
 import { STAGE } from '@/content/stage';
 import { Poster } from './Art';
+import { Books } from './Books';
 import { scribble, Mark, useInView } from './ink';
 
 const UNDER = scribble(600, 77, 1.4);
@@ -48,37 +49,11 @@ export function Index({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-/** One cube per skill group. Grab it and spin it; it keeps turning with the speed you gave it. */
-function Cube({ group, items, i }: { group: string; items: string[]; i: number }) {
-  const el = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const c = el.current; if (!c) return;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let rx = -18, ry = 30 + i * 25, vx = 0, vy = reduced ? 0 : 0.12, down = false, lx = 0, ly = 0, raf = 0;
-    const dn = (e: PointerEvent) => { down = true; lx = e.clientX; ly = e.clientY; c.setPointerCapture(e.pointerId); };
-    const mv = (e: PointerEvent) => { if (!down) return; vy = (e.clientX - lx) * 0.5; vx = -(e.clientY - ly) * 0.5; lx = e.clientX; ly = e.clientY; };
-    const up = () => { down = false; };
-    const key = (e: KeyboardEvent) => { const k: Record<string, [number, number]> = { ArrowLeft: [0, -6], ArrowRight: [0, 6], ArrowUp: [6, 0], ArrowDown: [-6, 0] }; if (k[e.key]) { e.preventDefault(); vx += k[e.key][0]; vy += k[e.key][1]; } };
-    const tick = () => { rx += vx; ry += vy; if (!down) { vx *= 0.95; vy = vy * 0.95 + (reduced ? 0 : 0.12) * 0.05; } c.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; raf = requestAnimationFrame(tick); };
-    c.addEventListener('pointerdown', dn); c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('keydown', key); raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); c.removeEventListener('pointerdown', dn); c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('keydown', key); };
-  }, [i]);
-  const faces = [group, ...Array.from({ length: 5 }, (_, f) => items.slice(f * 2, f * 2 + 2).join(' · ') || '·')];
-  return (
-    <figure className="cube-wrap">
-      <div className="cube" ref={el} tabIndex={0} role="img" aria-label={`${group}: ${items.join(', ')}. Use arrow keys to spin.`} data-cursor="SPIN">
-        {faces.map((f, k) => <div key={k} className={`face f${k} ${k === 0 ? 'title' : ''}`}>{f}</div>)}
-      </div>
-      <figcaption><b>{group}</b><span>{items.join(', ')}</span></figcaption>
-    </figure>
-  );
-}
-
-export function Skills() {
+export function Skills({ theme }: { theme: string }) {
   return (
     <section id="skills" className="skills">
-      <header className="sec-h"><span className="mono">03 · THE TOOLBOX</span><h2>Grab a cube. <em>Give it a spin.</em></h2><span className="hand">paper cubes, one per toolbox. drag to turn.</span></header>
-      <div className="cubes">{SKILLS.map((s, i) => <Cube key={s.group} group={s.group} items={s.items} i={i} />)}</div>
+      <header className="sec-h"><span className="mono">03 · THE TOOLBOX</span><h2>Four notebooks. <em>Turn the pages.</em></h2><span className="hand">one book per toolbox: languages, web, data and the fundamentals.</span></header>
+      <Books theme={theme} />
     </section>
   );
 }
