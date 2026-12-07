@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Dossier } from './data';
 import { Glitch, Scramble } from './Glitch';
 import { Lab } from './Lab';
@@ -43,6 +43,7 @@ export function DossierBody({ d }: { d: Dossier }) {
 
 /** A full-screen file. */
 export function DossierView({ d, onClose, onStep }: { d: Dossier | null; onClose: () => void; onStep: (dir: 1 | -1) => void }) {
+  const calm = useReducedMotion();
   const box = useRef<HTMLDivElement>(null), closeBtn = useRef<HTMLButtonElement>(null), from = useRef<Element | null>(null);
   useEffect(() => {
     if (!d) return; from.current = from.current ?? document.activeElement;
@@ -54,7 +55,8 @@ export function DossierView({ d, onClose, onStep }: { d: Dossier | null; onClose
   useEffect(() => { if (!d && from.current) { (from.current as HTMLElement).focus?.(); from.current = null; } }, [d]);
   return (
     <AnimatePresence mode="wait">{d && (
-      <motion.div key={d.id} className="sg-dos" role="dialog" aria-modal="true" aria-label={d.title} initial={{ opacity: 0, clipPath: 'inset(8% 6% 8% 6% round 28px)' }} animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 0px)' }} exit={{ opacity: 0, clipPath: 'inset(6% 5% 6% 5% round 28px)' }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.div key={d.id} className="sg-dos" role="dialog" aria-modal="true" aria-label={d.title} style={{ transformPerspective: 1800, transformOrigin: '0% 50%' }} /* turns in like a notebook page, hinged on the left */
+        initial={calm ? { opacity: 0 } : { rotateY: -82, opacity: 0.6 }} animate={{ rotateY: 0, opacity: 1 }} exit={calm ? { opacity: 0 } : { rotateY: -82, opacity: 0 }} transition={{ duration: calm ? 0.2 : 0.75, ease: [0.22, 1, 0.36, 1] }}>
         <div className="dos-bar"><span className="mono"><Scramble text={`${d.code} / FILE`} /></span><div><button onClick={() => onStep(-1)} aria-label="Previous file">←</button><button onClick={() => onStep(1)} aria-label="Next file">→</button><button ref={closeBtn} onClick={onClose} className="x">Close <kbd>esc</kbd></button></div></div>
         <div className="dos-scroll" ref={box}><DossierBody d={d} /></div>
       </motion.div>)}

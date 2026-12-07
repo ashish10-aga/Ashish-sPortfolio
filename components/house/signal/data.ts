@@ -84,7 +84,7 @@ const stripUndef = <T extends object>(o: T): Partial<T> => Object.fromEntries(Ob
 const MORE = [
   { id: 'vibe-commerce', title: 'Vibe Commerce', tag: 'Full-stack e-commerce', line: 'A full-stack shopping app: React front end, Express API and SQLite storage.' },
   { id: 'pdf-ai-scoper', title: 'PDF AI Scoper', tag: 'LLM · document tools', line: 'Read a PDF, have it narrated in your language, and ask it questions.' },
-  { id: 'portfolio', title: 'This portfolio', tag: 'Interaction design · WebGL', line: 'The page you are on: a hand-drawn notebook with objects you can throw, sketches that draw themselves and labs that run real code.' },
+  { id: 'portfolio', title: 'This portfolio', tag: 'Interaction design · hand-drawn UI', line: 'The page you are on: a hand-drawn notebook with objects you can throw, sketches that draw themselves and labs that run real code.' },
 ];
 export const DOSSIERS: Dossier[] = [
   FLAGSHIP,

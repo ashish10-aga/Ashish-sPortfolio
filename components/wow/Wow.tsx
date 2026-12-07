@@ -20,6 +20,7 @@ import { Hero } from './Hero';
 import { Index, Skills, Contact } from './Sections';
 import { River } from './River';
 import { PenSelect } from './PenSelect';
+import { Margin } from './Margin';
 
 gsap.registerPlugin(ScrollTrigger);
 type Theme = 'paper' | 'night';
@@ -72,6 +73,7 @@ export default function Wow() {
       {intro === 'play' && <AshIdentityReveal key={run} onHandoff={handoff} onDone={introDone} />}
       <WowCursor />
       <PenSelect />
+      <Margin />
       <a className="skip" href="#work">Skip to the project list</a>
       <header className="top">
         <a href="#top" className="brand" data-cursor="home" aria-label={`${STAGE.name}, home`}><span className="brand-word" data-brand-word style={{ visibility: intro === 'done' ? 'visible' : 'hidden' }}>A<b>GENT</b>SH</span></a>

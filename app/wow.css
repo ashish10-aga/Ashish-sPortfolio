@@ -51,7 +51,7 @@
 
 /* hero */
 .wow .hero{position:relative;min-height:max(780px,100vh);padding:120px clamp(16px,5vw,80px) 70px;overflow:hidden}
-.wow .hero::before{content:"";position:absolute;top:0;bottom:0;left:clamp(10px,3vw,48px);width:2px;background:color-mix(in srgb,var(--pen) 45%,transparent)}
+
 .wow .hero-margin{position:absolute;left:clamp(18px,3.6vw,58px);top:120px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:22px}
 .wow .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;min-height:calc(100vh - 220px)}
 .wow .hero-copy{display:flex;flex-direction:column;gap:26px;padding-left:clamp(20px,3vw,40px)}
@@ -146,10 +146,10 @@
 /* toolbox: paper cubes */
 .wow .cubes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px}
 .wow .cube-wrap{margin:0;display:flex;flex-direction:column;align-items:center;gap:64px;padding-top:30px;perspective:900px}
-.wow .cube{position:relative;width:170px;height:170px;transform-style:preserve-3d;cursor:grab;touch-action:none}
+.wow .cube{--h:85px;position:relative;width:calc(var(--h) * 2);height:calc(var(--h) * 2);transform-style:preserve-3d;cursor:grab;touch-action:none}
 .wow .face{position:absolute;inset:0;display:grid;place-items:center;padding:14px;text-align:center;background:var(--paper-2);border:1.5px solid var(--ink);font:500 24px/1.05 Caveat,cursive;color:var(--ink);backface-visibility:hidden}
 .wow .face.title{background:var(--pen);color:var(--paper);font:italic 500 26px/1 "Fraunces Variable",serif;border-color:var(--pen)}
-.wow .f0{transform:translateZ(85px)}.wow .f1{transform:rotateY(90deg) translateZ(85px)}.wow .f2{transform:rotateY(180deg) translateZ(85px)}.wow .f3{transform:rotateY(-90deg) translateZ(85px)}.wow .f4{transform:rotateX(90deg) translateZ(85px)}.wow .f5{transform:rotateX(-90deg) translateZ(85px)}
+.wow .f0{transform:translateZ(var(--h))}.wow .f1{transform:rotateY(90deg) translateZ(var(--h))}.wow .f2{transform:rotateY(180deg) translateZ(var(--h))}.wow .f3{transform:rotateY(-90deg) translateZ(var(--h))}.wow .f4{transform:rotateX(90deg) translateZ(var(--h))}.wow .f5{transform:rotateX(-90deg) translateZ(var(--h))}
 .wow .cube-wrap figcaption{display:flex;flex-direction:column;gap:6px;text-align:center;max-width:280px}
 .wow .cube-wrap figcaption b{font:italic 500 22px "Fraunces Variable",serif}
 .wow .cube-wrap figcaption span{color:var(--ink-2);font-size:15px}
@@ -206,3 +206,56 @@ html.wow-cursor .wow,html.wow-cursor .wow *{cursor:none!important}
 .wow .foot{position:relative;background:var(--paper-2);border-top:0}
 .wow .foot::before{content:"";position:absolute;left:0;right:0;top:-12px;height:13px;background:var(--paper-2);
   clip-path:polygon(0 100%,0 40%,3% 70%,6% 30%,9% 65%,12% 20%,15% 60%,18% 35%,21% 75%,24% 25%,27% 55%,30% 15%,33% 60%,36% 40%,39% 80%,42% 30%,45% 65%,48% 20%,51% 55%,54% 35%,57% 75%,60% 25%,63% 60%,66% 10%,69% 55%,72% 40%,75% 70%,78% 20%,81% 60%,84% 35%,87% 75%,90% 25%,93% 60%,96% 30%,100% 55%,100% 100%)}
+
+/* ── project page (dossier), search palette and live labs, in the notebook language ── */
+.wow .sg-dos{background:var(--paper);backdrop-filter:none;color:var(--ink);
+  background-image:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px)}
+.wow .sg-dos::before{content:"";position:absolute;top:0;bottom:0;left:clamp(10px,3vw,48px);width:2px;background:color-mix(in srgb,var(--pen) 45%,transparent);pointer-events:none}
+.wow .dos-bar{border-bottom:1px dashed var(--rule);background:var(--paper)}
+.wow .dos-bar button{border-radius:0;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:"Instrument Sans Variable",sans-serif;transform:rotate(-.6deg)}
+.wow .dos-bar button:nth-child(2n){transform:rotate(.6deg)}
+.wow .dos-bar button:hover{border-color:var(--pen);color:var(--pen)}
+.wow .dos-bar .x{border-color:var(--pen);color:var(--pen)}
+.wow .dos-head h2{font:400 clamp(3rem,7vw,6rem)/.95 "Fraunces Variable",serif;font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink);letter-spacing:-.035em}
+.wow .dos-sum{color:var(--ink);font-size:clamp(1.1rem,1.6vw,1.35rem)}
+.wow .dos-grid section{border-top:1px dashed var(--rule)}
+.wow .dos-grid h3{font:700 26px Caveat,cursive;letter-spacing:0;color:var(--pen);text-transform:none}
+.wow .dos-grid p,.wow .built li,.wow .lab-casino p,.wow .lab-pipe span,.wow .lab-table td,.wow .lab-result td{color:var(--ink)}
+.wow .built li::before{width:12px;height:2px;background:var(--pen);transform:rotate(-8deg)}
+.wow .decs article,.wow .res div{border:1.5px solid var(--ink);border-radius:2px;background:var(--paper-2);box-shadow:3px 4px 0 var(--rule)}
+.wow .decs article:nth-child(2n),.wow .res div:nth-child(2n){transform:rotate(.5deg)}
+.wow .decs b{color:var(--pen)}
+.wow .decs h4,.wow .res dd{font-family:"Fraunces Variable",serif;font-weight:500}
+.wow .chips li{border-radius:0;border:1px solid var(--ink-2);background:transparent;color:var(--ink)}
+.wow .dg-node{border-radius:2px;border:1.5px solid var(--ink);background:var(--paper-2);color:var(--ink);font:600 19px Caveat,cursive}
+.wow .dg-node.next{border-color:var(--pen);color:var(--pen);background:transparent}
+.wow .dos-links a{border-radius:0;border:1.5px solid var(--ink);color:var(--ink)}
+.wow .dos-links a:hover{border-color:var(--pen);color:var(--pen);background:transparent}
+.wow .sg-pal-wrap{background:color-mix(in srgb,var(--paper) 55%,transparent);backdrop-filter:blur(4px)}
+.wow .sg-pal{border-radius:2px;border:1.5px solid var(--ink);background:var(--paper-2);box-shadow:8px 10px 0 var(--rule),0 30px 60px -20px var(--shadow);transform:rotate(-.4deg)}
+.wow .sg-pal input{color:var(--ink);font-family:"Instrument Sans Variable",sans-serif}
+.wow .sg-pal li{color:var(--ink);border-radius:0}
+.wow .sg-pal li.on{background:color-mix(in srgb,var(--pen) 14%,transparent);color:var(--ink);box-shadow:inset 3px 0 0 var(--pen)}
+.wow .lab{border-radius:2px;border:1.5px solid var(--ink);background:var(--paper-2)}
+.wow .lab textarea{background:var(--paper);border-radius:0;border-color:var(--ink-2)}
+.wow .lab-chips button{border-radius:0;color:var(--ink);border-color:var(--ink-2)}
+.wow .lab-chips button:hover{color:var(--pen);border-color:var(--pen)}
+.wow .lab-tree circle{fill:var(--paper)}
+.wow .lab-pipe .big{color:var(--ink);font-family:"Fraunces Variable",serif}
+.wow .lab-sliders input[type=range]{accent-color:var(--pen)}
+.wow .lab-warn{color:var(--ink)}
+.wow .lab-tree,.wow .lab-bars i{background:transparent}
+
+/* margin line: faint rule for the whole page, inked down to where you are */
+.margin-rail{position:fixed;top:0;bottom:0;left:clamp(10px,3vw,48px);width:2px;z-index:5;pointer-events:none;background:color-mix(in srgb,var(--pen) 18%,transparent)}
+.margin-ink{position:absolute;inset:0;background:var(--pen);transform-origin:50% 0;transform:scaleY(0)}
+@media (max-width:760px){.margin-rail{display:none}}
+
+@media (max-width:760px){
+  .wow .cubes{grid-template-columns:1fr 1fr;gap:28px 12px}
+  .wow .cube{--h:56px}.wow .face{font-size:16px;padding:8px}.wow .face.title{font-size:18px}
+  .wow .cube-wrap{gap:40px;padding-top:16px}.wow .cube-wrap figcaption span{font-size:13px}
+  .wow .ix,.wow .skills,.wow .rv{padding-top:80px;padding-bottom:60px}
+  .wow .contact{min-height:70vh;padding:80px 16px}
+  .wow .sticky{width:140px;left:auto!important;right:2%}
+}
