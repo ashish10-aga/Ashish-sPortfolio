@@ -35,9 +35,10 @@ test.describe('AGENTSH intro', () => {
 test.describe('Portfolio', () => {
   // Wait for hydration (.is-live is client-only): keyboard shortcuts cannot work before the page's JavaScript runs.
   test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
-  test('shows 8 projects in the index, 8 rafts on the river and 4 skill books', async ({ page }) => {
+  test('shows 8 projects in the index, 8 builds and the internship on the river, and 4 skill books', async ({ page }) => {
     await expect(page.locator('.ix-row')).toHaveCount(8);
-    await expect(page.locator('.raft')).toHaveCount(8);
+    await expect(page.locator('.raft:not(.work)')).toHaveCount(8);
+    await expect(page.locator('.raft.work')).toHaveCount(1);
     await expect(page.locator('.book-cap')).toHaveCount(4);
   });
   test('a polaroid can be thrown around, and a tap opens its project', async ({ page }) => {
@@ -166,4 +167,32 @@ test('the portfolio opens on the paper (light) theme even when the device is in 
   await expect(page.locator('.wow')).toHaveAttribute('data-theme', 'paper');
   await page.goto('/projects/pixelpeek');
   await expect(page.locator('.wow.cs')).toHaveAttribute('data-theme', 'paper');
+});
+
+test.describe('River journey and lighthouse', () => {
+  test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
+
+  test('stops run oldest first, with a signpost for coursework and each year', async ({ page }) => {
+    await expect(page.locator('.rv-sign')).toHaveText(['coursework', '2025', '2026']);
+    const dated = (await page.locator('.raft time').allInnerTexts()).filter((t) => t !== 'coursework').map((t) => Date.parse(`1 ${t}`));
+    expect(dated.length).toBeGreaterThan(5);
+    expect([...dated].sort((a, b) => a - b)).toEqual(dated);
+    await expect(page.locator('.raft.work a.ink-link')).toHaveAttribute('href', 'https://github.com/ashish10-aga/Python-dev');
+  });
+
+  test('the boat ties up each raft as it passes and lights the lighthouse at the island', async ({ page }) => {
+    const end = await page.evaluate(() => { const e = document.querySelector('.rv-body')!; return e.getBoundingClientRect().bottom + scrollY; });
+    for (let y = 0; y < end; y += 500) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(60); }
+    await page.evaluate((v) => scrollTo(0, v - innerHeight * 0.6), end);
+    await expect(page.locator('.rv-isle-g.landed')).toHaveCount(1, { timeout: 8000 });
+    await expect(page.locator('.rv-rope.tied')).toHaveCount(await page.locator('.raft').count());
+    await expect.poll(() => page.locator('.lh-beams').evaluate((e) => +getComputedStyle(e).opacity)).toBeGreaterThan(0.5);
+  });
+
+  test('notebook styles win over the casino ones: serif headings and no glass behind header buttons', async ({ page }) => {
+    expect(await page.locator('.nm').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Fraunces');
+    expect(await page.locator('.raft h3').first().evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Fraunces');
+    const glass = await page.locator('.wow .btn').evaluateAll((bs) => bs.filter((b) => getComputedStyle(b).backdropFilter !== 'none').length);
+    expect(glass).toBe(0);
+  });
 });

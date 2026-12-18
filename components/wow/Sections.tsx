@@ -1,4 +1,5 @@
 'use client';
+import { RESUME } from '@/content/journey';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -6,7 +7,7 @@ import { DOSSIERS } from '@/components/house/signal/data';
 import { STAGE } from '@/content/stage';
 import { Poster } from './Art';
 import { Books } from './Books';
-import { scribble, Mark, useInView } from './ink';
+import { scribble, Mark, useInView, InkBox } from './ink';
 
 const UNDER = scribble(600, 77, 1.4);
 
@@ -99,11 +100,11 @@ export function Contact() {
         <Signature />
         <span className="hand">(you can doodle here, by the way)</span>
         <div className="ctas">
-          <a className="btn pri" href={`mailto:${STAGE.email}`} data-cursor="WRITE">Email {STAGE.email}</a>
-          <button className="btn" onClick={copy} data-cursor="COPY">{copied === 'yes' ? 'Copied ✓' : copied === 'no' ? 'Copy blocked: select it' : 'Copy address'}</button>
-          <a className="btn" href={STAGE.github} target="_blank" rel="noreferrer" data-cursor="OPEN">GitHub ↗</a>
-          {STAGE.resume && <a className="btn" href={STAGE.resume} target="_blank" rel="noreferrer">Résumé ↗</a>}
+          <a className="btn pri" href={`mailto:${STAGE.email}`} data-cursor="WRITE"><InkBox seed={31}>Email me ↗</InkBox></a>
+          {RESUME && <a className="btn" href={RESUME} target="_blank" rel="noopener noreferrer" data-cursor="READ"><InkBox seed={37}>Résumé (PDF) ↗</InkBox></a>}
+          <a className="btn" href={STAGE.github} target="_blank" rel="noopener noreferrer" data-cursor="OPEN"><InkBox seed={41}>GitHub ↗</InkBox></a>
         </div>
+        <p className="ct-mail"><span className="mono">{STAGE.email}</span><button className="ct-copy" onClick={copy} data-cursor="COPY">{copied === 'yes' ? 'copied ✓' : copied === 'no' ? 'copy blocked: select it' : 'copy'}</button></p>
         <p className="sr-live" aria-live="polite">{copied === 'yes' ? 'Email address copied' : copied === 'no' ? 'Copying is blocked in this browser' : ''}</p>
       </div>
     </section>

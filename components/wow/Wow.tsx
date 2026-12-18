@@ -1,4 +1,5 @@
 'use client';
+import { RESUME } from '@/content/journey';
 import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource-variable/instrument-sans';
@@ -50,6 +51,7 @@ function MenuSheet({ onSearch, onPlay }: { onSearch: () => void; onPlay: () => v
       <button ref={btn} className="menu-btn" aria-expanded={open} aria-controls="menu-sheet" onClick={() => setOpen((v) => !v)}>{open ? 'close' : 'contents'}</button>
       {open && <div id="menu-sheet" ref={panel} className="menu-sheet">
         <ol>{links.map(([h, t], i) => <li key={h}><a href={h} onClick={() => setOpen(false)}><span className="mono">0{i + 1}</span>{t}</a></li>)}</ol>
+        {RESUME && <a className="menu-search" href={RESUME} target="_blank" rel="noopener noreferrer">Résumé (PDF) ↗</a>}
         <button className="menu-search" onClick={() => { setOpen(false); onSearch(); }}>Search projects</button>
         <button className="menu-search pri" onClick={() => { setOpen(false); onPlay(); }}>Enter THE HOUSE ↗</button>
       </div>}
@@ -60,9 +62,10 @@ function MenuSheet({ onSearch, onPlay }: { onSearch: () => void; onPlay: () => v
 export default function Wow() {
   const set = useHouse((s) => s.set);
   const [intro, setIntro] = useState<'play' | 'done'>('play'), [run, setRun] = useState(0), [live, setLive] = useState(false);
-  const [open, setOpen] = useState<string | null>(null), [pal, setPal] = useState(false), [theme, setTheme] = useState<Theme>('paper'), [pen, setPen] = useState(0);
+  const [mac, setMac] = useState(true), [open, setOpen] = useState<string | null>(null), [pal, setPal] = useState(false), [theme, setTheme] = useState<Theme>('paper'), [pen, setPen] = useState(0);
 
   useLayoutEffect(() => {
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
     try { setPen(Number(localStorage.getItem('agentsh-pen')) || 0); const t = localStorage.getItem('agentsh-theme') as Theme | null; setTheme(t ?? 'paper'); /* paper first; night only if the visitor picked it */ } catch { /* private mode */ }
   }, []);
   const pick = (i: number) => { setPen(i); try { localStorage.setItem('agentsh-pen', String(i)); } catch { /* ignore */ } };
@@ -106,7 +109,7 @@ export default function Wow() {
       <header className="top">
         <a href="#top" className="brand" data-cursor="home" aria-label={`${STAGE.name}, home`}><span className="brand-word" data-brand-word style={{ visibility: intro === 'done' ? 'visible' : 'hidden' }}>A<b>GENT</b>SH</span></a>
         <nav aria-label="Primary"><a href="#river">Work</a><a href="#work">Index</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
-        <div className="top-r"><div className="pens" role="radiogroup" aria-label="Pen colour">{PENS[theme].map((p, i) => <button key={p.name} role="radio" aria-checked={pen === i} aria-label={p.name} title={p.name} data-cursor={p.name} onClick={() => pick(i)} style={{ background: p.c }} />)}</div><button className="theme" onClick={flip} aria-label={`Switch to ${theme === 'paper' ? 'night' : 'paper'} theme`} data-cursor={theme === 'paper' ? 'lights off' : 'lights on'}><span className={theme === 'paper' ? 'on' : ''}>paper</span>/<span className={theme === 'night' ? 'on' : ''}>night</span></button><button className="k" onClick={() => setPal(true)} aria-label="Search (Command K)"><kbd>⌘K</kbd></button><button className="btn sm pri" onClick={play} data-cursor="play">THE HOUSE ↗</button><MenuSheet onSearch={() => setPal(true)} onPlay={play} /></div>
+        <div className="top-r"><div className="pens" role="radiogroup" aria-label="Pen colour">{PENS[theme].map((p, i) => <button key={p.name} role="radio" aria-checked={pen === i} aria-label={p.name} title={p.name} data-cursor={p.name} onClick={() => pick(i)} style={{ background: p.c }} />)}</div><button className="theme" onClick={flip} aria-label={`Switch to ${theme === 'paper' ? 'night' : 'paper'} theme`} data-cursor={theme === 'paper' ? 'lights off' : 'lights on'}><span className={theme === 'paper' ? 'on' : ''}>paper</span>/<span className={theme === 'night' ? 'on' : ''}>night</span></button><button className="k" onClick={() => setPal(true)} aria-label="Search projects">Search <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd></button>{RESUME && <a className="cv" href={RESUME} target="_blank" rel="noopener noreferrer" data-cursor="READ">Résumé</a>}<button className="btn sm pri" onClick={play} data-cursor="play">THE HOUSE ↗</button><MenuSheet onSearch={() => setPal(true)} onPlay={play} /></div>
       </header>
       <main>
         <Hero onOpen={setOpen} onPlay={play} />

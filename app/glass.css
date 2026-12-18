@@ -28,24 +28,24 @@ html:has(.house-root),body:has(.house-root){background:#1a0f0a}
 .lg-refract .gpanel,.lg-refract .ccard,.lg-refract .hud nav,.lg-refract .hud .tools,.lg-refract .hud .mark,.lg-refract .panel{-webkit-backdrop-filter:url(#lg-refract) blur(10px) saturate(1.9) brightness(1.06);backdrop-filter:url(#lg-refract) blur(10px) saturate(1.9) brightness(1.06)}
 
 /* ---- type ---- */
-.house-root h1,.house-root h2,.house-root h3{font-family:var(--display);letter-spacing:-.025em;text-transform:none}
-.house-root h2{font-size:clamp(2rem,4vw,3.4rem);font-weight:800;line-height:1}
-.house-root h3{font-weight:700}
+.house-root :is(h1,h2,h3):not(:where(.wow *)){font-family:var(--display);letter-spacing:-.025em;text-transform:none}
+.house-root h2:not(:where(.wow *)){font-size:clamp(2rem,4vw,3.4rem);font-weight:800;line-height:1}
+.house-root h3:not(:where(.wow *)){font-weight:700}
 .kicker,.ceyebrow,.g-rtp,.mono-note,.pf-kicker,.pf-ctag,.choose-name,.choose-note{font:600 .74rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--gold-2)}
-.lede,.sub,.ctext,.pf-tag{font-family:var(--body);color:rgba(255,244,222,.9)}
+.lede:not(:where(.wow *)),.sub,.ctext,.pf-tag{font-family:var(--body);color:rgba(255,244,222,.9)}
 
 /* ---- buttons: glass pills, one gold primary ---- */
-.btn{height:46px;padding:0 1.35rem;border-radius:var(--pill);font:650 .95rem var(--body);letter-spacing:.005em;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;text-decoration:none;
+.btn:not(:where(.wow *)){height:46px;padding:0 1.35rem;border-radius:var(--pill);font:650 .95rem var(--body);letter-spacing:.005em;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;text-decoration:none;
   color:var(--ivory);background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);
   -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 22px rgba(20,8,2,.3);transition:transform .35s var(--ease),box-shadow .35s var(--ease),filter .2s}
-.btn:hover{transform:translateY(-2px) scale(1.015);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.18),0 14px 30px rgba(20,8,2,.38)}
-.btn:active{transform:scale(.97)}
+.btn:hover:not(:where(.wow *)){transform:translateY(-2px) scale(1.015);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.18),0 14px 30px rgba(20,8,2,.38)}
+.btn:active:not(:where(.wow *)){transform:scale(.97)}
 .btn.rose,.btn.amber{color:#2a1408;background:linear-gradient(180deg,#ffe2a1,#e0b552 55%,#c9973a);border:1px solid rgba(255,240,200,.8);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(120,70,10,.35),0 10px 26px rgba(224,181,82,.35)}
 .btn.big{height:54px;padding:0 1.8rem;font-size:1.05rem}
 .btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
-.btn[disabled]{opacity:.5;pointer-events:none}
-.btn:focus-visible,.gchip:focus-visible,.rc:focus-visible,.ccard:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+.btn[disabled]:not(:where(.wow *)){opacity:.5;pointer-events:none}
+.btn:focus-visible:not(:where(.wow *)),.gchip:focus-visible,.rc:focus-visible,.ccard:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
 
 /* ---- HUD: three floating glass islands ---- */
 .hud{position:fixed;top:14px;left:16px;right:16px;padding:0;background:none;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:30;pointer-events:none}
@@ -62,7 +62,7 @@ html:has(.house-root),body:has(.house-root){background:#1a0f0a}
 .hud .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#7a0f2c 28%,#e0b552 30% 58%,#fff3d0 60%);box-shadow:0 0 12px rgba(224,181,82,.7)}
 .icon{height:36px;padding:0 .85rem;border-radius:var(--pill);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--ivory);font:600 .78rem var(--body);cursor:pointer;transition:background .25s}
 .icon:hover{background:rgba(255,255,255,.18)}.icon[aria-pressed=true]{border-color:var(--gold-2);color:var(--gold-2)}
-.menu{height:36px;border-radius:var(--pill)}
+.menu:not(:where(.wow *)){height:36px;border-radius:var(--pill)}
 
 /* ---- panels ---- */
 .panel,.gpanel{border-radius:var(--r-l);padding:1.35rem 1.5rem}

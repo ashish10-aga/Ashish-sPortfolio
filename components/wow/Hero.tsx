@@ -121,7 +121,7 @@ export function Hero({ onOpen, onPlay }: { onOpen: (id: string) => void; onPlay:
         <div className="hero-copy">
           <p className="mono kick">SOFTWARE ENGINEER · FULL-STACK + ML</p>
           <Name />
-          <p className="lede">I build <Scribble delay={1700} amp={0.7}>full-stack web apps</Scribble> and practical <Mark type="circle" delay={2100} padding={6}>machine learning</Mark>. Four of the projects below run right here in your browser.</p>
+          <p className="lede">I build <Scribble delay={1700} amp={0.7}>full-stack web apps</Scribble> and practical <Mark type="circle" delay={2100} padding={[2, 5]}>machine learning</Mark>. Four of the projects below run right here in your browser.</p>
           <div className="ctas">
             <a className="btn pri" href="#river" data-cursor="float down"><InkBox seed={11}>See the work ↓</InkBox></a>
             <button className="btn" onClick={onPlay} data-cursor="play"><InkBox seed={23}>Enter THE HOUSE ↗</InkBox></button>
