@@ -55,13 +55,13 @@ function Raft({ stop, d, n, nb, onOpen }: { stop: Stop; d?: Dossier; n: number; 
   const [ref, on] = useInView<HTMLElement>('0px 0px -20% 0px');
   const work = stop.kind !== 'build', title = d?.title ?? stop.title ?? '', tag = d?.tag ?? stop.org ?? '';
   return (
-    <article ref={ref} className={`raft ${work ? 'work' : ''}`} style={{ ['--bob' as string]: `${5.5 + (n % 3) * 0.9}s`, ['--bob-d' as string]: `${-n * 1.3}s`, ['--tilt' as string]: `${n % 2 ? 1.2 : -1.2}deg` }} aria-labelledby={`rf-${stop.id}`}>
+    <article ref={ref} className={`raft ${work ? `work ${stop.kind}` : ''}`} style={{ ['--bob' as string]: `${5.5 + (n % 3) * 0.9}s`, ['--bob-d' as string]: `${-n * 1.3}s`, ['--tilt' as string]: `${n % 2 ? 1.2 : -1.2}deg` }} aria-labelledby={`rf-${stop.id}`}>
       <i className="tape" aria-hidden="true" />
-      <div className="raft-top"><span className="mono">{work ? 'EXPERIENCE' : `No. ${String(nb).padStart(2, '0')}`} · <time>{stop.when}</time></span><span className="mono tag">{tag}</span></div>
+      <div className="raft-top"><span className="mono">{work ? ({ work: 'EXPERIENCE', study: 'EDUCATION', lead: 'LEADERSHIP' } as const)[stop.kind as 'work' | 'study' | 'lead'] : `No. ${String(nb).padStart(2, '0')}`} · <time>{stop.when}</time></span><span className="mono tag">{tag}</span></div>
       <h3 id={`rf-${stop.id}`}>{title}</h3>
       <p className="sum">{d?.summary ?? stop.summary}</p>
       {work && stop.points && <ul className="raft-pts">{stop.points.map((t) => <li key={t}>{t}</li>)}</ul>}
-      <Sketch id={stop.id} on={on} />
+      {SKETCH[stop.id] && <Sketch id={stop.id} on={on} />}
       <div className="raft-foot">
         {d ? <button className="ink-link" onClick={() => onOpen(d.id)} data-cursor="open">Read the story{d.demo ? ' & try it' : ''} →</button>
           : stop.link ? <a className="ink-link" href={stop.link.href} target="_blank" rel="noopener noreferrer">{stop.link.label} ↗</a> : null}
@@ -232,7 +232,7 @@ export function River({ onOpen }: { onOpen: (id: string) => void }) {
       <header className="rv-head">
         <span className="mono">01 · DOWNSTREAM</span>
         <h2>Everything I&apos;ve built, <em>in the order it happened.</em></h2>
-        <span className="hand">{builds} builds and an internship. Keep scrolling: the boat stops at each one, and the island at the end is today.</span>
+        <span className="hand">{builds} builds, an internship and four years at JUIT. Keep scrolling: the boat stops at each one, and the island at the end is today.</span>
       </header>
       <div className="rv-body" ref={box}>
         {geo && (
@@ -282,7 +282,7 @@ export function River({ onOpen }: { onOpen: (id: string) => void }) {
         <ol className="rv-list">
           {(() => { let side = 0; return items.map((it) => it.k === 'mark'
             ? <li key={`m-${it.label}`} className="rv-mark" aria-hidden="true"><span className="rv-sign"><i className="post" />{it.label}</span></li>
-            : <li key={it.stop.id} className={`raft-wrap ${side++ % 2 ? 'r' : 'l'}`}><Raft stop={it.stop} d={it.d} n={it.n} nb={it.nb} onOpen={onOpen} /></li>); })()}
+            : <li key={it.stop.id} data-sort={it.stop.sort} className={`raft-wrap ${side++ % 2 ? 'r' : 'l'}`}><Raft stop={it.stop} d={it.d} n={it.n} nb={it.nb} onOpen={onOpen} /></li>); })()}
         </ol>
         <div className="rv-isle" aria-hidden="true" />
         <p className="rv-end hand"><Scribble amp={1.2}>that&apos;s the whole river,</Scribble> and the boat made it to today. The short list is just below ↓</p>

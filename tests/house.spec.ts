@@ -38,7 +38,7 @@ test.describe('Portfolio', () => {
   test('shows 8 projects in the index, 8 builds and the internship on the river, and 4 skill books', async ({ page }) => {
     await expect(page.locator('.ix-row')).toHaveCount(8);
     await expect(page.locator('.raft:not(.work)')).toHaveCount(8);
-    await expect(page.locator('.raft.work')).toHaveCount(1);
+    await expect(page.locator('.raft.work')).toHaveCount(3); // education, leadership, internship
     await expect(page.locator('.book-cap')).toHaveCount(4);
   });
   test('a polaroid can be thrown around, and a tap opens its project', async ({ page }) => {
@@ -172,11 +172,14 @@ test('the portfolio opens on the paper (light) theme even when the device is in 
 test.describe('River journey and lighthouse', () => {
   test.beforeEach(async ({ page }) => { await skipIntro(page); await page.goto('/'); await expect(page.locator('.wow.is-live')).toBeAttached(); });
 
-  test('stops run oldest first, with a signpost for coursework and each year', async ({ page }) => {
-    await expect(page.locator('.rv-sign')).toHaveText(['coursework', '2025', '2026']);
-    const dated = (await page.locator('.raft time').allInnerTexts()).filter((t) => t !== 'coursework').map((t) => Date.parse(`1 ${t}`));
-    expect(dated.length).toBeGreaterThan(5);
-    expect([...dated].sort((a, b) => a - b)).toEqual(dated);
+  test('stops run oldest first, with a signpost for each year', async ({ page }) => {
+    await expect(page.locator('.rv-sign')).toHaveText(['2022', '2024', '2025', '2026']);
+    const order = await page.locator('.raft-wrap').evaluateAll((ls) => ls.map((l) => (l as HTMLElement).dataset.sort ?? ''));
+    expect(order.length).toBe(11);
+    expect([...order].sort()).toEqual(order);
+    await expect(page.locator('.raft.study h3')).toHaveText('B.Tech, Computer Science and Engineering');
+    await expect(page.locator('.top .cv')).toHaveAttribute('href', '/Ashish_Agarwal_Resume.pdf');
+    expect((await page.request.get('/Ashish_Agarwal_Resume.pdf')).status()).toBe(200);
     await expect(page.locator('.raft.work a.ink-link')).toHaveAttribute('href', 'https://github.com/ashish10-aga/Python-dev');
   });
 
